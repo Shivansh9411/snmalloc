@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../mem/mem.h"
@@ -76,13 +78,13 @@ namespace snmalloc
 
     static size_t required_count(size_t)
     {
-      return 1;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static DataRef get(StorageType* base, size_t)
     {
-      return *base;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   template<typename T>
@@ -93,13 +95,13 @@ namespace snmalloc
 
     static size_t required_count(size_t max_count)
     {
-      return max_count;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static DataRef get(StorageType* base, size_t index)
     {
-      return base[index];
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**

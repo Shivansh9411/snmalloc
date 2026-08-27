@@ -12,13 +12,10 @@ namespace snmalloc
   class OpenEnclaveErrorHandler
   {
   public:
-    static void print_stack_trace() {}
+    static void print_stack_trace() { __builtin_trap() /* STUB: not implemented */; }
 
     [[noreturn]] static void error(const char* const str)
-    {
-      UNUSED(str);
-      oe_abort();
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static constexpr size_t address_bits = Aal::address_bits;
     static constexpr size_t page_size = Aal::smallest_page_size;
@@ -38,20 +35,13 @@ namespace snmalloc
 
     template<bool page_aligned = false>
     static void zero(void* p, size_t size) noexcept
-    {
-      oe_memset_s(p, size, 0, size);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Source of Entropy
      */
     static uint64_t get_entropy64()
-    {
-      uint64_t result = 0;
-      if (oe_random(&result, sizeof(result)) != OE_OK)
-        error("Failed to get system randomness");
-      return result;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 }
 #endif

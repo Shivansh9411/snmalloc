@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "../pal/pal.h"
 #include "empty_range.h"
@@ -27,37 +29,13 @@ namespace snmalloc
 
       CapPtr<void, ChunkBounds> alloc_range(size_t size)
       {
-        SNMALLOC_ASSERT_MSG(
-          (size % PAL::page_size) == 0,
-          "size ({}) must be a multiple of page size ({})",
-          size,
-          PAL::page_size);
-        auto range = parent.alloc_range(size);
-        if (range != nullptr)
-        {
-          auto result =
-            PAL::template notify_using<NoZero>(range.unsafe_ptr(), size);
-          if (!result)
-          {
-            // If notify_using fails, we deallocate the range and return
-            // nullptr.
-            parent.dealloc_range(range, size);
-            return CapPtr<void, ChunkBounds>(nullptr);
-          }
-        }
-        return range;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       void dealloc_range(CapPtr<void, ChunkBounds> base, size_t size)
       {
-        SNMALLOC_ASSERT_MSG(
-          (size % PAL::page_size) == 0,
-          "size ({}) must be a multiple of page size ({})",
-          size,
-          PAL::page_size);
-        PAL::notify_not_using(base.unsafe_ptr(), size);
-        parent.dealloc_range(base, size);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
   };
 } // namespace snmalloc

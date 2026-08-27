@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds/ds.h"
@@ -18,7 +20,9 @@ namespace snmalloc
     : key1(static_cast<address_t>(key1)),
       key2(static_cast<address_t>(key2)),
       key_next(static_cast<address_t>(key_next))
-    {}
+    {
+    
+}
   };
 
   class LocalEntropy
@@ -35,10 +39,8 @@ namespace snmalloc
     template<typename PAL>
     void init()
     {
-      local_key = get_entropy64<PAL>();
-      local_counter = get_entropy64<PAL>();
-      bit_source = get_next();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Returns a bit.
@@ -49,29 +51,16 @@ namespace snmalloc
      */
     uint32_t next_bit()
     {
-      uint64_t bottom_bit = bit_source & 1;
-      bit_source = (bottom_bit << 63) | (bit_source >> 1);
-      return bit_source & 1;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * A key for the free lists for this thread.
      */
     void make_free_list_key(FreeListKey& key)
     {
-      if constexpr (bits::BITS == 64)
-      {
-        key.key1 = static_cast<address_t>(get_next());
-        key.key2 = static_cast<address_t>(get_next());
-        key.key_next = static_cast<address_t>(get_next());
-      }
-      else
-      {
-        key.key1 = static_cast<address_t>(get_next() & 0xffff'ffff);
-        key.key2 = static_cast<address_t>(get_next() & 0xffff'ffff);
-        key.key_next = static_cast<address_t>(get_next() & 0xffff'ffff);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Source of random 64bit values
@@ -82,15 +71,8 @@ namespace snmalloc
      */
     uint64_t get_next()
     {
-      uint64_t c = ++local_counter;
-      uint64_t bottom;
-      for (int i = 0; i < 2; i++)
-      {
-        bottom = c & 0xffff'fffff;
-        c = (c << 32) | (((bottom * local_key) ^ c) >> 32);
-      }
-      return c;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Refresh `next_bit` source of bits.
@@ -99,8 +81,8 @@ namespace snmalloc
      */
     void refresh_bits()
     {
-      bit_source = get_next();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Pseudo random bit source.
@@ -109,16 +91,8 @@ namespace snmalloc
      */
     uint16_t next_fresh_bits(size_t n)
     {
-      if (count <= n)
-      {
-        fresh_bits = get_next();
-        count = 64;
-      }
-      uint16_t result = static_cast<uint16_t>(fresh_bits & bits::mask_bits(n));
-      fresh_bits >>= n;
-      count -= n;
-      return result;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /***
      * Approximation of a uniform distribution
@@ -131,13 +105,7 @@ namespace snmalloc
      */
     uint16_t sample(uint16_t n)
     {
-      size_t i = bits::next_pow2_bits(n);
-      uint16_t bits = next_fresh_bits(i);
-      uint16_t result = bits;
-      // Put over flowing bits at the top.
-      if (bits >= n)
-        result = n - (1 + bits - n);
-      return result;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

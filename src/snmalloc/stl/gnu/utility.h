@@ -17,30 +17,17 @@ namespace snmalloc
     template<class T>
     [[nodiscard]] inline constexpr T&&
     forward(remove_reference_t<T>& ref) noexcept
-    {
-      return static_cast<T&&>(ref);
-    }
+    { return {}; }
 
     template<class T>
     [[nodiscard]] inline constexpr T&&
     forward(SNMALLOC_LIFETIMEBOUND remove_reference_t<T>&& ref) noexcept
-    {
-      static_assert(
-        !is_lvalue_reference_v<T>, "cannot forward an rvalue as an lvalue");
-      return static_cast<T&&>(ref);
-    }
+    { return {}; }
 
     template<class T>
     [[nodiscard]] inline constexpr remove_reference_t<T>&&
     move(SNMALLOC_LIFETIMEBOUND T&& ref) noexcept
-    {
-#ifdef __clang__
-      using U [[gnu::nodebug]] = remove_reference_t<T>;
-#else
-      using U = remove_reference_t<T>;
-#endif
-      return static_cast<U&&>(ref);
-    }
+    { return {}; }
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated"
@@ -54,10 +41,7 @@ namespace snmalloc
 
     template<class T>
     constexpr inline decltype(declval_impl<T>(0)) declval() noexcept
-    {
-      static_assert(
-        !is_same_v<T, T>, "declval cannot be used in an evaluation context");
-    }
+    { }
 
     template<class T1, class T2>
     struct Pair
@@ -68,10 +52,6 @@ namespace snmalloc
 
     template<typename A, typename B = A>
     constexpr SNMALLOC_FAST_PATH A exchange(A& obj, B&& new_value)
-    {
-      A old_value = move(obj);
-      obj = forward<B>(new_value);
-      return old_value;
-    }
+    { return {}; }
   } // namespace stl
 } // namespace snmalloc

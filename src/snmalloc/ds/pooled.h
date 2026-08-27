@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds/ds.h"
@@ -51,29 +53,17 @@ namespace snmalloc
   public:
     void set_in_use()
     {
-#ifndef NDEBUG
-      if (in_use.exchange(true, stl::memory_order_acq_rel))
-        error("Critical error: double use of Pooled Type!");
-#else
-      in_use.store(true, stl::memory_order_relaxed);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     void reset_in_use()
     {
-#ifndef NDEBUG
-      in_use.store(false, stl::memory_order_release);
-#else
-      in_use.store(false, stl::memory_order_relaxed);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     bool debug_is_in_use()
     {
-      bool result = in_use.exchange(true);
-      if (!result)
-        in_use.store(false);
-      return result;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

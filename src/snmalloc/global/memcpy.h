@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "bounds_checks.h"
 
@@ -10,24 +12,8 @@ namespace snmalloc
   template<size_t Size>
   SNMALLOC_FAST_PATH_INLINE void copy_one(void* dst, const void* src)
   {
-#if __has_builtin(__builtin_memcpy_inline)
-    __builtin_memcpy_inline(dst, src, Size);
-#else
-    // Define a structure of size `Size` that has alignment 1 and a default
-    // copy-assignment operator.  We can then copy the data as this type.  The
-    // compiler knows the exact width and so will generate the correct wide
-    // instruction for us (clang 10 and gcc 12 both generate movups for the
-    // 16-byte version of this when targeting SSE.
-    struct Block
-    {
-      char data[Size];
-    };
-
-    auto* d = static_cast<Block*>(dst);
-    auto* s = static_cast<const Block*>(src);
-    *d = *s;
-#endif
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Copy a block using the specified size.  This copies as many complete
@@ -37,11 +23,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE void
   block_copy(void* dst, const void* src, size_t len)
   {
-    for (size_t i = 0; (i + Size) <= len; i += Size)
-    {
-      copy_one<Size>(pointer_offset(dst, i), pointer_offset(src, i));
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Perform an overlapping copy of the end.  This will copy one (potentially
@@ -52,9 +35,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE void
   copy_end(void* dst, const void* src, size_t len)
   {
-    copy_one<Size>(
-      pointer_offset(dst, len - Size), pointer_offset(src, len - Size));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Predicate indicating whether the source and destination are sufficiently
@@ -63,9 +45,8 @@ namespace snmalloc
   template<size_t Size>
   SNMALLOC_FAST_PATH_INLINE bool is_aligned_memcpy(void* dst, const void* src)
   {
-    return (pointer_align_down<Size>(const_cast<void*>(src)) == src) &&
-      (pointer_align_down<Size>(dst) == dst);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Copy a small size (`Size` bytes) as a sequence of power-of-two-sized loads
@@ -75,26 +56,8 @@ namespace snmalloc
   template<size_t Size, size_t Word>
   SNMALLOC_FAST_PATH_INLINE void small_copy(void* dst, const void* src)
   {
-    static_assert(bits::is_pow2(Word), "Word size must be a power of two!");
-    if constexpr (Size != 0)
-    {
-      if constexpr (Size >= Word)
-      {
-        copy_one<Word>(dst, src);
-        small_copy<Size - Word, Word>(
-          pointer_offset(dst, Word), pointer_offset(src, Word));
-      }
-      else
-      {
-        small_copy<Size, Word / 2>(dst, src);
-      }
-    }
-    else
-    {
-      UNUSED(src);
-      UNUSED(dst);
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Generate small copies for all sizes up to `Size`, using `WordSize` as the
@@ -104,15 +67,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE void
   small_copies(void* dst, const void* src, size_t len)
   {
-    if (len == Size)
-    {
-      small_copy<Size, WordSize>(dst, src);
-    }
-    if constexpr (Size > 0)
-    {
-      small_copies<Size - 1, WordSize>(dst, src, len);
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * If the source and destination are the same displacement away from being
@@ -128,19 +84,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE void
   unaligned_start(void*& dst, const void*& src, size_t& len)
   {
-    constexpr size_t block_mask = BlockSize - 1;
-    size_t src_addr = static_cast<size_t>(reinterpret_cast<uintptr_t>(src));
-    size_t dst_addr = static_cast<size_t>(reinterpret_cast<uintptr_t>(dst));
-    size_t src_offset = src_addr & block_mask;
-    if ((src_offset > 0) && (src_offset == (dst_addr & block_mask)))
-    {
-      size_t disp = BlockSize - src_offset;
-      small_copies<BlockSize, WordSize>(dst, src, disp);
-      src = pointer_offset(src, disp);
-      dst = pointer_offset(dst, disp);
-      len -= disp;
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Default architecture definition.  Provides sane defaults.
@@ -163,20 +108,8 @@ namespace snmalloc
      */
     static void* copy(void* dst, const void* src, size_t len)
     {
-      auto orig_dst = dst;
-      // If this is a small size, use a jump table for small sizes.
-      if (len <= LargestRegisterSize)
-      {
-        small_copies<LargestRegisterSize>(dst, src, len);
-      }
-      // Otherwise do a simple bulk copy loop.
-      else
-      {
-        block_copy<LargestRegisterSize>(dst, src, len);
-        copy_end<LargestRegisterSize>(dst, src, len);
-      }
-      return orig_dst;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -200,115 +133,8 @@ namespace snmalloc
 
     static void* copy(void* dst, const void* src, size_t len)
     {
-      auto orig_dst = dst;
-      /*
-       * As a function of misalignment relative to pointers, how big do we need
-       * to be such that the span could contain an aligned pointer?  We'd need
-       * to be big enough to contain the pointer and would need an additional
-       * however many bytes it would take to get us up to alignment.  That is,
-       * (sizeof(void*) - src_misalign) except in the case that src_misalign is
-       * 0, when the answer is 0, which we can get with some bit-twiddling.
-       *
-       * Below that threshold, just use a jump table to move bytes around.
-       */
-      if (
-        len < sizeof(void*) +
-          (static_cast<size_t>(-static_cast<ptrdiff_t>(address_cast(src))) &
-           (alignof(void*) - 1)))
-      {
-        small_copies<2 * sizeof(void*) - 1, LargestRegisterSize>(dst, src, len);
-      }
-      /*
-       * Equally-misaligned segments could be holding pointers internally,
-       * assuming they're sufficiently large.  In this case, perform unaligned
-       * operations at the top and bottom of the range.  This check also
-       * suffices to include the case where both segments are
-       * alignof(void*)-aligned.
-       */
-      else if (
-        address_misalignment<alignof(void*)>(address_cast(src)) ==
-        address_misalignment<alignof(void*)>(address_cast(dst)))
-      {
-        /*
-         * Find the buffers' ends.  Do this before the unaligned_start so that
-         * there are fewer dependencies in the instruction stream; it would be
-         * functionally equivalent to do so below.
-         */
-        auto dep = pointer_offset(dst, len);
-        auto sep = pointer_offset(src, len);
-
-        /*
-         * Come up to alignof(void*)-alignment using a jump table.  This
-         * operation will move no pointers, since it serves to get us up to
-         * alignof(void*).  Recall that unaligned_start takes its arguments by
-         * reference, so they will be aligned hereafter.
-         */
-        unaligned_start<alignof(void*), sizeof(long)>(dst, src, len);
-
-        /*
-         * Move aligned pointer *pairs* for as long as we can (possibly none).
-         * This generates load-pair/store-pair operations where we have them,
-         * and should be benign where we don't, looking like just a bit of loop
-         * unrolling with two loads and stores.
-         */
-        {
-          struct Ptr2
-          {
-            void* p[2];
-          };
-
-          if (sizeof(Ptr2) <= len)
-          {
-            auto dp = static_cast<Ptr2*>(dst);
-            auto sp = static_cast<const Ptr2*>(src);
-            for (size_t i = 0; i <= len - sizeof(Ptr2); i += sizeof(Ptr2))
-            {
-              *dp++ = *sp++;
-            }
-          }
-        }
-
-        /*
-         * After that copy loop, there can be at most one pointer-aligned and
-         * -sized region left.  If there is one, copy it.
-         */
-        len = len & (2 * sizeof(void*) - 1);
-        if (sizeof(void*) <= len)
-        {
-          ptrdiff_t o = -static_cast<ptrdiff_t>(sizeof(void*));
-          auto dp =
-            pointer_align_down<alignof(void*)>(pointer_offset_signed(dep, o));
-          auto sp =
-            pointer_align_down<alignof(void*)>(pointer_offset_signed(sep, o));
-          *static_cast<void**>(dp) = *static_cast<void* const*>(sp);
-        }
-
-        /*
-         * There are up to sizeof(void*)-1 bytes left at the end, aligned at
-         * alignof(void*).  Figure out where and how many...
-         */
-        len = len & (sizeof(void*) - 1);
-        dst = pointer_align_down<alignof(void*)>(dep);
-        src = pointer_align_down<alignof(void*)>(sep);
-        /*
-         * ... and use a jump table at the end, too.  If we did the copy_end
-         * overlapping store backwards trick, we'd risk damaging the capability
-         * in the cell behind us.
-         */
-        small_copies<sizeof(void*), sizeof(long)>(dst, src, len);
-      }
-      /*
-       * Otherwise, we cannot use pointer-width operations because one of
-       * the load or store is going to be misaligned and so will trap.
-       * So, same dance, but with integer registers only.
-       */
-      else
-      {
-        block_copy<LargestRegisterSize>(dst, src, len);
-        copy_end<LargestRegisterSize>(dst, src, len);
-      }
-      return orig_dst;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -445,13 +271,6 @@ namespace snmalloc
     typename Arch = DefaultArch>
   SNMALLOC_FAST_PATH_INLINE void* memcpy(void* dst, const void* src, size_t len)
   {
-    return check_bound<(Checked && ReadsChecked)>(
-      src, len, "memcpy with source out of bounds of heap allocation", [&]() {
-        return check_bound<Checked>(
-          dst,
-          len,
-          "memcpy with destination out of bounds of heap allocation",
-          [&]() { return Arch::copy(dst, src, len); });
-      });
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 } // namespace snmalloc

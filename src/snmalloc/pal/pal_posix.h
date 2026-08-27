@@ -1,3 +1,4 @@
+#include <stdexcept>
 #pragma once
 
 #include "../aal/aal.h"
@@ -110,7 +111,9 @@ namespace snmalloc
       int cached_errno;
 
     public:
-      KeepErrno() : cached_errno(errno) {}
+      KeepErrno() : cached_errno(errno) {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       ~KeepErrno()
       {
@@ -156,50 +159,24 @@ namespace snmalloc
 
     static void print_stack_trace()
     {
-      // TODO: the backtrace mechanism does not yet work on CHERI, and causes
-      // tests which expect to be able to hook abort() to fail.  Skip it until
-      // https://github.com/CTSRD-CHERI/cheribsd/issues/962 is fixed.
-#if defined(SNMALLOC_BACKTRACE_HEADER) && !defined(__CHERI_PURE_CAPABILITY__)
-      constexpr int SIZE = 1024;
-      void* buffer[SIZE];
-      auto nptrs = backtrace(buffer, SIZE);
-      backtrace_symbols_fd(buffer, nptrs, STDERR_FILENO);
-      UNUSED(write(STDERR_FILENO, "\n", 1));
-      UNUSED(fsync(STDERR_FILENO));
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Report a message to standard error, followed by a newline.
      */
     static void message(const char* const str) noexcept
     {
-      // We don't want logging to affect the errno behaviour of the program.
-      auto hold = KeepErrno();
-
-      void* nl = const_cast<char*>("\n");
-      struct iovec iov[] = {{const_cast<char*>(str), strlen(str)}, {nl, 1}};
-      UNUSED(writev(STDERR_FILENO, iov, sizeof(iov) / sizeof(struct iovec)));
-      UNUSED(fsync(STDERR_FILENO));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Report a fatal error an exit.
      */
     [[noreturn]] static void error(const char* const str) noexcept
     {
-      /// by this part, the allocator is failed; so we cannot assume
-      /// subsequent allocation will work.
-      /// @attention: since the program is failing, we do not guarantee that
-      /// previous bytes in stdout will be flushed
-      void* nl = const_cast<char*>("\n");
-      struct iovec iov[] = {
-        {nl, 1}, {const_cast<char*>(str), strlen(str)}, {nl, 1}};
-      UNUSED(writev(STDERR_FILENO, iov, sizeof(iov) / sizeof(struct iovec)));
-      UNUSED(fsync(STDERR_FILENO));
-      print_stack_trace();
-      abort();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Notify platform that we will not be using these pages.
@@ -211,22 +188,8 @@ namespace snmalloc
      */
     static void notify_not_using(void* p, size_t size) noexcept
     {
-      SNMALLOC_ASSERT(is_aligned_block<OS::page_size>(p, size));
-
-      if constexpr (mitigations(pal_enforce_access))
-      {
-        // Fill memory so that when we switch the pages back on we don't make
-        // assumptions on the content.
-        if constexpr (Debug)
-          memset(p, 0x5a, size);
-
-        mprotect(p, size, PROT_NONE);
-      }
-      else
-      {
-        UNUSED(p, size);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Notify platform that we will be using these pages.
@@ -238,21 +201,8 @@ namespace snmalloc
     template<ZeroMem zero_mem>
     static bool notify_using(void* p, size_t size) noexcept
     {
-      SNMALLOC_ASSERT(
-        is_aligned_block<OS::page_size>(p, size) || (zero_mem == NoZero));
-
-      if constexpr (mitigations(pal_enforce_access))
-        mprotect(p, size, PROT_READ | PROT_WRITE);
-      else
-      {
-        UNUSED(p, size);
-      }
-
-      if constexpr (zero_mem == YesZero)
-        zero<true>(p, size);
-
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Notify platform that we will be using these pages for reading.
@@ -262,17 +212,8 @@ namespace snmalloc
      */
     static bool notify_using_readonly(void* p, size_t size) noexcept
     {
-      SNMALLOC_ASSERT(is_aligned_block<OS::page_size>(p, size));
-
-      if constexpr (mitigations(pal_enforce_access))
-        mprotect(p, size, PROT_READ);
-      else
-      {
-        UNUSED(p, size);
-      }
-
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * OS specific function for zeroing memory.
@@ -288,33 +229,8 @@ namespace snmalloc
     template<bool page_aligned = false>
     static void zero(void* p, size_t size) noexcept
     {
-      if (page_aligned || is_aligned_block<OS::page_size>(p, size))
-      {
-        SNMALLOC_ASSERT(is_aligned_block<OS::page_size>(p, size));
-
-        /*
-         * If mmap fails, we're going to fall back to zeroing the memory
-         * ourselves, which is not stellar, but correct.  However, mmap() will
-         * have has left errno nonzero in an effort to explain its MAP_FAILED
-         * result.  Capture its current value and restore it at the end of this
-         * block.
-         */
-        auto hold = KeepErrno();
-
-        void* r = mmap(
-          p,
-          size,
-          PROT_READ | PROT_WRITE,
-          MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED | DefaultMMAPFlags<OS>::flags,
-          AnonFD<OS>::fd,
-          0);
-
-        if (r != MAP_FAILED)
-          return;
-      }
-
-      bzero(p, size);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Extension point to allow subclasses to provide extra mmap flags.  The
@@ -322,8 +238,8 @@ namespace snmalloc
      */
     static int extra_mmap_flags(bool)
     {
-      return 0;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Reserve memory.
@@ -336,31 +252,8 @@ namespace snmalloc
      */
     static void* reserve(size_t size) noexcept
     {
-      // If enforcing access, map pages initially as None, and then
-      // add permissions as required.  Otherwise, immediately give all
-      // access as this is the most efficient to implement.
-      auto prot =
-        mitigations(pal_enforce_access) ? PROT_NONE : PROT_READ | PROT_WRITE;
-
-      void* p = mmap(
-        nullptr,
-        size,
-        prot,
-        MAP_PRIVATE | MAP_ANONYMOUS | DefaultMMAPFlags<OS>::flags |
-          OS::extra_mmap_flags(false),
-        AnonFD<OS>::fd,
-        0);
-
-      if (p != MAP_FAILED)
-      {
-#ifdef SNMALLOC_TRACING
-        snmalloc::message<1024>("Pal_posix reserved: {} ({})", p, size);
-#endif
-        return p;
-      }
-
-      return nullptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Source of Entropy
@@ -369,106 +262,22 @@ namespace snmalloc
      */
     static uint64_t get_entropy64()
     {
-      if constexpr (!pal_supports<Entropy, OS>)
-      {
-        // Derived Pal does not provide entropy.
-        return 0;
-      }
-      else if constexpr (OS::get_entropy64 != get_entropy64)
-      {
-        // Derived Pal has provided a custom definition.
-        return OS::get_entropy64();
-      }
-      else
-      {
-#ifdef SNMALLOC_PLATFORM_HAS_GETENTROPY
-        uint64_t result;
-        if (getentropy(&result, sizeof(result)) != 0)
-          error("Failed to get system randomness");
-        return result;
-#endif
-      }
-      error("Entropy requested on platform that does not provide entropy");
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static uint64_t internal_time_in_ms()
     {
-      auto hold = KeepErrno();
-
-      struct timespec ts;
-      if (clock_gettime(CLOCK_MONOTONIC, &ts) == -1)
-      {
-        error("Failed to get time");
-      }
-
-      return (static_cast<uint64_t>(ts.tv_sec) * 1000) +
-        (static_cast<uint64_t>(ts.tv_nsec) / 1000000);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static uint64_t tick()
     {
-      if constexpr (
-        (Aal::aal_features & NoCpuCycleCounters) != NoCpuCycleCounters)
-      {
-        return Aal::tick();
-      }
-      else
-      {
-        auto hold = KeepErrno();
-
-        struct timespec ts;
-        if (clock_gettime(CLOCK_MONOTONIC, &ts) == -1)
-        {
-          error("Failed to get monotonic time");
-        }
-
-        return (static_cast<uint64_t>(ts.tv_sec) * 1'000'000'000) +
-          static_cast<uint64_t>(ts.tv_nsec);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static uint64_t dev_urandom()
     {
-      union
-      {
-        uint64_t result;
-        char buffer[sizeof(uint64_t)];
-      };
-
-      ssize_t ret;
-      int flags = O_RDONLY;
-#if defined(O_CLOEXEC)
-      flags |= O_CLOEXEC;
-#endif
-      auto fd = open("/dev/urandom", flags, 0);
-      if (fd > 0)
-      {
-        auto current = stl::begin(buffer);
-        auto target = stl::end(buffer);
-        while (auto length = static_cast<size_t>(target - current))
-        {
-          ret = read(fd, current, length);
-          if (ret <= 0)
-          {
-            if (errno != EAGAIN && errno != EINTR)
-            {
-              break;
-            }
-          }
-          else
-          {
-            current += ret;
-          }
-        }
-        ret = close(fd);
-        SNMALLOC_ASSERT(0 == ret);
-        if (SNMALLOC_LIKELY(target == current))
-        {
-          return result;
-        }
-      }
-
-      error("Failed to get system randomness");
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

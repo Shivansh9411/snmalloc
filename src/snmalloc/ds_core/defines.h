@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include <stddef.h>
 
@@ -226,7 +228,9 @@ namespace snmalloc
 {
   template<typename... Args>
   SNMALLOC_FAST_PATH_INLINE void UNUSED(Args&&...)
-  {}
+  {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Forward declaration so that this can be called before helpers.h is

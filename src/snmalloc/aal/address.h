@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "../ds_core/ds_core.h"
 
@@ -17,8 +19,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE uintptr_t
   pointer_offset(uintptr_t base, size_t diff)
   {
-    return base + diff;
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Perform pointer arithmetic and return the adjusted pointer.
@@ -26,18 +28,15 @@ namespace snmalloc
   template<typename U = void, typename T>
   SNMALLOC_FAST_PATH_INLINE U* pointer_offset(T* base, size_t diff)
   {
-    SNMALLOC_ASSERT(base != nullptr); /* Avoid UB */
-    return unsafe_from_uintptr<U>(
-      unsafe_to_uintptr<T>(base) + static_cast<uintptr_t>(diff));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<SNMALLOC_CONCEPT(capptr::IsBound) bounds, typename T>
   SNMALLOC_FAST_PATH_INLINE CapPtr<void, bounds>
   pointer_offset(CapPtr<T, bounds> base, size_t diff)
   {
-    return CapPtr<void, bounds>::unsafe_from(
-      pointer_offset(base.unsafe_ptr(), diff));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Perform pointer arithmetic and return the adjusted pointer.
@@ -45,17 +44,15 @@ namespace snmalloc
   template<typename U = void, typename T>
   SNMALLOC_FAST_PATH_INLINE U* pointer_offset_signed(T* base, ptrdiff_t diff)
   {
-    SNMALLOC_ASSERT(base != nullptr); /* Avoid UB */
-    return reinterpret_cast<U*>(reinterpret_cast<char*>(base) + diff);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<SNMALLOC_CONCEPT(capptr::IsBound) bounds, typename T>
   SNMALLOC_FAST_PATH_INLINE CapPtr<void, bounds>
   pointer_offset_signed(CapPtr<T, bounds> base, ptrdiff_t diff)
   {
-    return CapPtr<void, bounds>::unsafe_from(
-      pointer_offset_signed(base.unsafe_ptr(), diff));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Cast from a pointer type to an address.
@@ -63,8 +60,8 @@ namespace snmalloc
   template<typename T>
   SNMALLOC_FAST_PATH_INLINE address_t address_cast(T* ptr)
   {
-    return reinterpret_cast<address_t>(ptr);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /*
    * Provide address_cast methods for the provenance-hinting pointer wrapper
@@ -76,13 +73,13 @@ namespace snmalloc
   template<typename T, SNMALLOC_CONCEPT(capptr::IsBound) bounds>
   SNMALLOC_FAST_PATH_INLINE address_t address_cast(CapPtr<T, bounds> a)
   {
-    return address_cast(a.unsafe_ptr());
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_FAST_PATH_INLINE address_t address_cast(uintptr_t a)
   {
-    return static_cast<address_t>(a);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Test if a pointer is aligned to a given size, which must be a power of
@@ -91,16 +88,14 @@ namespace snmalloc
   template<size_t alignment>
   SNMALLOC_FAST_PATH_INLINE bool is_aligned_block(address_t p, size_t size)
   {
-    static_assert(bits::is_pow2(alignment));
-
-    return ((p | size) & (alignment - 1)) == 0;
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<size_t alignment>
   SNMALLOC_FAST_PATH_INLINE bool is_aligned_block(void* p, size_t size)
   {
-    return is_aligned_block<alignment>(address_cast(p), size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Align a uintptr_t down to a statically specified granularity, which must be
@@ -109,19 +104,8 @@ namespace snmalloc
   template<size_t alignment>
   SNMALLOC_FAST_PATH_INLINE uintptr_t pointer_align_down(uintptr_t p)
   {
-    static_assert(alignment > 0);
-    static_assert(bits::is_pow2(alignment));
-    if constexpr (alignment == 1)
-      return p;
-    else
-    {
-#if __has_builtin(__builtin_align_down)
-      return __builtin_align_down(p, alignment);
-#else
-      return bits::align_down(p, alignment);
-#endif
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Align a pointer down to a statically specified granularity, which must be a
@@ -130,9 +114,8 @@ namespace snmalloc
   template<size_t alignment, typename T = void>
   SNMALLOC_FAST_PATH_INLINE T* pointer_align_down(void* p)
   {
-    return unsafe_from_uintptr<T>(
-      pointer_align_down<alignment>(unsafe_to_uintptr<void>(p)));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<
     size_t alignment,
@@ -141,15 +124,14 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE CapPtr<T, bounds>
   pointer_align_down(CapPtr<void, bounds> p)
   {
-    return CapPtr<T, bounds>::unsafe_from(
-      pointer_align_down<alignment, T>(p.unsafe_ptr()));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<size_t alignment>
   SNMALLOC_FAST_PATH_INLINE address_t address_align_down(address_t p)
   {
-    return bits::align_down(p, alignment);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Align a pointer up to a statically specified granularity, which must be a
@@ -158,20 +140,8 @@ namespace snmalloc
   template<size_t alignment, typename T = void>
   SNMALLOC_FAST_PATH_INLINE T* pointer_align_up(void* p)
   {
-    static_assert(alignment > 0);
-    static_assert(bits::is_pow2(alignment));
-    if constexpr (alignment == 1)
-      return static_cast<T*>(p);
-    else
-    {
-#if __has_builtin(__builtin_align_up)
-      return static_cast<T*>(__builtin_align_up(p, alignment));
-#else
-      return unsafe_from_uintptr<T>(
-        bits::align_up(unsafe_to_uintptr<void>(p), alignment));
-#endif
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<
     size_t alignment,
@@ -180,15 +150,14 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE CapPtr<T, bounds>
   pointer_align_up(CapPtr<void, bounds> p)
   {
-    return CapPtr<T, bounds>::unsafe_from(
-      pointer_align_up<alignment, T>(p.unsafe_ptr()));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<size_t alignment>
   SNMALLOC_FAST_PATH_INLINE address_t address_align_up(address_t p)
   {
-    return bits::align_up(p, alignment);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Align a pointer down to a dynamically specified granularity, which must be
@@ -197,23 +166,15 @@ namespace snmalloc
   template<typename T = void>
   SNMALLOC_FAST_PATH_INLINE T* pointer_align_down(void* p, size_t alignment)
   {
-    SNMALLOC_ASSERT(alignment > 0);
-    SNMALLOC_ASSERT(bits::is_pow2(alignment));
-#if __has_builtin(__builtin_align_down)
-    return static_cast<T*>(__builtin_align_down(p, alignment));
-#else
-    return unsafe_from_uintptr<T>(
-      bits::align_down(unsafe_to_uintptr<void>(p), alignment));
-#endif
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<typename T = void, SNMALLOC_CONCEPT(capptr::IsBound) bounds>
   SNMALLOC_FAST_PATH_INLINE CapPtr<T, bounds>
   pointer_align_down(CapPtr<void, bounds> p, size_t alignment)
   {
-    return CapPtr<T, bounds>::unsafe_from(
-      pointer_align_down<T>(p.unsafe_ptr(), alignment));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Align a pointer up to a dynamically specified granularity, which must
@@ -222,23 +183,15 @@ namespace snmalloc
   template<typename T = void>
   SNMALLOC_FAST_PATH_INLINE T* pointer_align_up(void* p, size_t alignment)
   {
-    SNMALLOC_ASSERT(alignment > 0);
-    SNMALLOC_ASSERT(bits::is_pow2(alignment));
-#if __has_builtin(__builtin_align_up)
-    return static_cast<T*>(__builtin_align_up(p, alignment));
-#else
-    return unsafe_from_uintptr<T>(
-      bits::align_up(unsafe_to_uintptr<void>(p), alignment));
-#endif
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<typename T = void, SNMALLOC_CONCEPT(capptr::IsBound) bounds>
   SNMALLOC_FAST_PATH_INLINE CapPtr<T, bounds>
   pointer_align_up(CapPtr<void, bounds> p, size_t alignment)
   {
-    return CapPtr<T, bounds>::unsafe_from(
-      pointer_align_up<T>(p.unsafe_ptr(), alignment));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Compute the difference in pointers in units of char.  base is
@@ -248,10 +201,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE size_t
   pointer_diff(const void* base, const void* cursor)
   {
-    SNMALLOC_ASSERT(cursor >= base);
-    return static_cast<size_t>(
-      static_cast<const char*>(cursor) - static_cast<const char*>(base));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<
     typename T = void,
@@ -261,8 +212,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE size_t
   pointer_diff(CapPtr<T, Tbounds> base, CapPtr<U, Ubounds> cursor)
   {
-    return pointer_diff(base.unsafe_ptr(), cursor.unsafe_ptr());
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Compute the difference in pointers in units of char. This can be used
@@ -271,9 +222,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE ptrdiff_t
   pointer_diff_signed(void* base, void* cursor)
   {
-    return static_cast<ptrdiff_t>(
-      static_cast<char*>(cursor) - static_cast<char*>(base));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<
     typename T = void,
@@ -283,8 +233,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE ptrdiff_t
   pointer_diff_signed(CapPtr<T, Tbounds> base, CapPtr<U, Ubounds> cursor)
   {
-    return pointer_diff_signed(base.unsafe_ptr(), cursor.unsafe_ptr());
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Compute the degree to which an address is misaligned relative to some
@@ -293,8 +243,8 @@ namespace snmalloc
   template<size_t alignment>
   SNMALLOC_FAST_PATH_INLINE size_t address_misalignment(address_t a)
   {
-    return static_cast<size_t>(a - pointer_align_down<alignment>(a));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Convert an address_t to a pointer.  The returned pointer should never be
@@ -304,6 +254,6 @@ namespace snmalloc
   template<typename T>
   SNMALLOC_FAST_PATH_INLINE T* useless_ptr_from_addr(address_t p)
   {
-    return reinterpret_cast<T*>(static_cast<uintptr_t>(p));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 } // namespace snmalloc

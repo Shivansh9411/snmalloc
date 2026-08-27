@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds/ds.h"
@@ -33,31 +35,13 @@ namespace snmalloc
   public:
     static void* success(void* p, size_t size, bool secondary_allocator = false)
     {
-      UNUSED(secondary_allocator);
-      SNMALLOC_ASSERT(p != nullptr);
-
-      SNMALLOC_ASSERT(
-        secondary_allocator ||
-        is_start_of_object(size_to_sizeclass_full(size), address_cast(p)));
-
-      if (zero_mem == ZeroMem::YesZero)
-      {
-        // Zero the memory if requested.
-        return ::memset(p, 0, round_size(size));
-      }
-
-      return p;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static void* failure(size_t size) noexcept
     {
-      UNUSED(size);
-      // If we are here, then the allocation failed.
-      // Set errno to ENOMEM, as per the C standard.
-      errno = ENOMEM;
-      // Return nullptr on failure.
-      return nullptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   using Zero = DefaultConts<ZeroMem::YesZero>;
@@ -67,8 +51,8 @@ namespace snmalloc
   inline static SNMALLOC_FAST_PATH void*
   finish_alloc(freelist::HeadPtr p, size_t size)
   {
-    return Conts::success(capptr_reveal(p.as_void()), size, false);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   struct FastFreeLists
   {
@@ -1546,8 +1530,8 @@ namespace snmalloc
     static SNMALLOC_FAST_PATH auto call_ensure_init(T*, int)
       -> decltype(T::ensure_init())
     {
-      T::ensure_init();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * SFINAE helper.  Matched only if `T` does not implement `ensure_init`.
@@ -1555,7 +1539,9 @@ namespace snmalloc
      */
     template<typename T>
     static SNMALLOC_FAST_PATH auto call_ensure_init(T*, long)
-    {}
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Call `Config::ensure_init()` if it is implemented, do
@@ -1564,37 +1550,14 @@ namespace snmalloc
     SNMALLOC_FAST_PATH
     static void ensure_config_init()
     {
-      call_ensure_init<Config>(nullptr, 0);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   public:
     static capptr::Alloc<CA> make()
     {
-      ensure_config_init();
-
-      size_t size = sizeof(CA);
-      size_t round_sizeof = Aal::capptr_size_round(size);
-      size_t request_size = bits::next_pow2(round_sizeof);
-      size_t spare = request_size - round_sizeof;
-
-      auto raw =
-        Config::Backend::template alloc_meta_data<CA>(nullptr, request_size);
-
-      if (raw == nullptr)
-      {
-        Config::Pal::error("Failed to initialise thread local allocator.");
-      }
-
-      capptr::Alloc<void> spare_start = pointer_offset(raw, round_sizeof);
-      Range<capptr::bounds::Alloc> r{spare_start, spare};
-
-      auto p = capptr::Alloc<CA>::unsafe_from(
-        new (raw.unsafe_ptr(), placement_token) CA(r));
-
-      // Remove excess from the bounds.
-      p = Aal::capptr_bound<CA, capptr::bounds::Alloc>(p, round_sizeof);
-      return p;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**

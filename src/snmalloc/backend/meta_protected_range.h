@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../backend/backend.h"
@@ -115,13 +117,13 @@ namespace snmalloc
 
     ObjectRange* get_object_range()
     {
-      return &object_range;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     MetaRange& get_meta_range()
     {
-      return meta_range;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     // Create global range that can service small meta-data requests.
     // Don't want to add the SmallBuddyRange to the CentralMetaRange as that

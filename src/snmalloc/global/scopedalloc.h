@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 /**
@@ -28,8 +30,8 @@ namespace snmalloc
      */
     ScopedAllocator()
     {
-      alloc = AllocPool<typename SAlloc::Config>::acquire();
-    };
+    __builtin_trap() /* STUB: not implemented */;
+};
 
     /**
      * Copying is not supported, it could easily lead to accidental sharing of
@@ -74,8 +76,8 @@ namespace snmalloc
      */
     SAlloc* operator->()
     {
-      return alloc;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -85,6 +87,6 @@ namespace snmalloc
   template<typename SAlloc = Alloc>
   inline ScopedAllocator<SAlloc> get_scoped_allocator()
   {
-    return {};
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 } // namespace snmalloc

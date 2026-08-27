@@ -35,31 +35,7 @@ namespace snmalloc
      */
     template<bool state_using>
     static void* reserve_aligned(size_t size) noexcept
-    {
-      // Alignment must be a power of 2.
-      SNMALLOC_ASSERT(bits::is_pow2(size));
-      SNMALLOC_ASSERT(size >= minimum_alloc_size);
-      UNUSED(state_using);
-
-      uintptr_t alignment =
-        static_cast<uintptr_t>(bits::align_up(size, page_size));
-
-      auto prot =
-        !mitigations(pal_enforce_access) ? PROT_READ | PROT_WRITE : PROT_NONE;
-
-      void* p = mmap(
-        (void*)alignment,
-        size,
-        prot,
-        MAP_PRIVATE | MAP_ANONYMOUS | MAP_ALIGN | default_mmap_flags,
-        -1,
-        0);
-
-      if (p == MAP_FAILED)
-        return nullptr;
-
-      return p;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 } // namespace snmalloc
 #endif

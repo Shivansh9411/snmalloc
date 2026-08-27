@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "../ds_core/defines.h"
 
@@ -9,27 +11,15 @@ namespace snmalloc
   inline SNMALLOC_FAST_PATH void
   check_client_error(const char* const str, Args... args)
   {
-    //[[clang::musttail]]
-    return snmalloc::report_fatal_error(str, args...);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<typename... Args>
   inline SNMALLOC_FAST_PATH void
   check_client_impl(bool test, const char* const str, Args... args)
   {
-    if (SNMALLOC_UNLIKELY(!test))
-    {
-      if constexpr (!Debug)
-      {
-        UNUSED(str, args...);
-        SNMALLOC_FAST_FAIL();
-      }
-      else
-      {
-        check_client_error(str, args...);
-      }
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 #ifdef SNMALLOC_CHECK_CLIENT
   static constexpr bool CHECK_CLIENT = true;
@@ -44,7 +34,9 @@ namespace snmalloc
       size_t mask;
 
     public:
-      constexpr type(size_t f) : mask(f){};
+      constexpr type(size_t f) : mask(f){
+    
+};
       constexpr type(const type& t) = default;
 
       constexpr type operator+(const type b) const

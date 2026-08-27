@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "commonconfig.h"
@@ -11,18 +13,20 @@ namespace snmalloc
    */
   struct DummyAuthmap
   {
-    static SNMALLOC_FAST_PATH void init() {}
+    static SNMALLOC_FAST_PATH void init() {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static SNMALLOC_FAST_PATH bool register_range(capptr::Arena<void>, size_t)
     {
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<bool potentially_out_of_range = false>
     static SNMALLOC_FAST_PATH capptr::Arena<void> amplify(capptr::Alloc<void> c)
     {
-      return capptr::Arena<void>::unsafe_from(c.unsafe_ptr());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -43,30 +47,20 @@ namespace snmalloc
   public:
     static SNMALLOC_FAST_PATH void init()
     {
-      concreteAuthmap.template init</* randomize_location */ false>();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static SNMALLOC_FAST_PATH bool
     register_range(capptr::Arena<void> base, size_t size)
     {
-      concreteAuthmap.register_range(address_cast(base), size);
-
-      address_t base_addr = address_cast(base);
-      for (address_t a = base_addr; a < base_addr + size;
-           a += ConcreteMap::GRANULARITY)
-      {
-        concreteAuthmap.set(a, base);
-      }
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<bool potentially_out_of_range = false>
     static SNMALLOC_FAST_PATH capptr::Arena<void> amplify(capptr::Alloc<void> c)
     {
-      return Aal::capptr_rebound(
-        concreteAuthmap.template get<potentially_out_of_range>(address_cast(c)),
-        c);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**

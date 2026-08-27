@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "empty_range.h"
@@ -30,32 +32,13 @@ namespace snmalloc
 
       CapPtr<void, ChunkBounds> alloc_range(size_t size)
       {
-#ifdef SNMALLOC_TRACING
-        message<1024>("Call alloc_range({}) on {}", size, RangeName);
-#endif
-        auto range = parent.alloc_range(size);
-#ifdef SNMALLOC_TRACING
-        message<1024>(
-          "{} = alloc_range({}) in {}", range.unsafe_ptr(), size, RangeName);
-#endif
-        return range;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       void dealloc_range(CapPtr<void, ChunkBounds> base, size_t size)
       {
-#ifdef SNMALLOC_TRACING
-        message<1024>(
-          "dealloc_range({}, {}}) on {}", base.unsafe_ptr(), size, RangeName);
-#endif
-        parent.dealloc_range(base, size);
-#ifdef SNMALLOC_TRACING
-        message<1024>(
-          "Done dealloc_range({}, {}})! on {}",
-          base.unsafe_ptr(),
-          size,
-          RangeName);
-#endif
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
   };
 } // namespace snmalloc

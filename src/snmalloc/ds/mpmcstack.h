@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds_core/ds_core.h"
@@ -25,8 +27,8 @@ namespace snmalloc
 #else
     static T* racy_read(stl::Atomic<T*>& ptr)
     {
-      return ptr.load(stl::memory_order_relaxed);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 #endif
 
   public:
@@ -34,65 +36,22 @@ namespace snmalloc
 
     void push(T* item)
     {
-      static_assert(
-        stl::is_same_v<decltype(T::next), stl::Atomic<T*>>,
-        "T->next must be an stl::Atomic<T*>");
-
-      return push(item, item);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     void push(T* first, T* last)
     {
-      // Pushes an item on the stack.
-      auto cmp = stack.read();
-
-      do
-      {
-        auto top = cmp.ptr();
-        last->next.store(top, stl::memory_order_release);
-      } while (!cmp.store_conditional(first));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     T* pop()
     {
-      // Returns the next item. If the returned value is decommitted, it is
-      // possible for the read of top->next to segfault.
-      auto cmp = stack.read();
-      T* top;
-      T* next;
-
-      do
-      {
-        top = cmp.ptr();
-
-        if (top == nullptr)
-          break;
-
-        // The following read can race with non-atomic accesses
-        // this is undefined behaviour. There is no way to use
-        // CAS sensibly that conforms to the standard with optimistic
-        // concurrency.
-        next = racy_read(top->next);
-      } while (!cmp.store_conditional(next));
-
-      return top;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     T* pop_all()
     {
-      // Returns all items as a linked list, leaving an empty stack.
-      auto cmp = stack.read();
-      T* top;
-
-      do
-      {
-        top = cmp.ptr();
-
-        if (top == nullptr)
-          break;
-      } while (!cmp.store_conditional(nullptr));
-
-      return top;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

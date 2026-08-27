@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 
 
 #pragma once
@@ -73,8 +75,8 @@ namespace snmalloc
      */
     LargeObjectRange* get_object_range()
     {
-      return object_range.template ancestor<LargeObjectRange>();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * The backend has its own need for small objects without using the
@@ -82,14 +84,12 @@ namespace snmalloc
      */
     ObjectRange& get_meta_range()
     {
-      // Use the object range to service meta-data requests.
-      return object_range;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static void set_small_heap()
     {
-      // This disables the thread local caching of large objects.
-      LargeObjectRange::disable_range();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 /**
  * This file encapsulates the in disused object free lists
@@ -51,10 +53,8 @@ namespace snmalloc
   inline static address_t signed_prev(
     address_t curr, address_t next, const FreeListKey& key, address_t tweak)
   {
-    auto c = curr;
-    auto n = next;
-    return (c + key.key1) * (n + (key.key2 ^ tweak));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   namespace freelist
   {
@@ -147,9 +147,13 @@ namespace snmalloc
         class Empty
         {
         public:
-          void check_prev(address_t) {}
+          void check_prev(address_t) {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
-          void set_prev(address_t) {}
+          void set_prev(address_t) {
+    __builtin_trap() /* STUB: not implemented */;
+}
         };
 
         class Prev
@@ -162,17 +166,13 @@ namespace snmalloc
            */
           void check_prev(address_t signed_prev)
           {
-            snmalloc_check_client(
-              mitigations(freelist_backward_edge),
-              signed_prev == prev_encoded,
-              "Heap corruption - free list corrupted!");
-            UNUSED(signed_prev);
-          }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
           void set_prev(address_t signed_prev)
           {
-            prev_encoded = signed_prev;
-          }
+    __builtin_trap() /* STUB: not implemented */;
+}
         };
 
         union
@@ -187,7 +187,9 @@ namespace snmalloc
           prev{};
 
       public:
-        constexpr T() : next_object(){};
+        constexpr T() : next_object(){
+    
+};
 
         template<
           SNMALLOC_CONCEPT(capptr::IsBound) BView = typename BQueue::
@@ -196,27 +198,8 @@ namespace snmalloc
         BHeadPtr<BView, BQueue> atomic_read_next(
           const FreeListKey& key, address_t key_tweak, Domesticator domesticate)
         {
-          auto n_wild = Object::decode_next(
-            address_cast(&this->next_object),
-            this->atomic_next_object.load(stl::memory_order_acquire),
-            key,
-            key_tweak);
-          auto n_tame = domesticate(n_wild);
-          if constexpr (mitigations(freelist_backward_edge))
-          {
-            if (n_tame != nullptr)
-            {
-              n_tame->prev.check_prev(signed_prev(
-                address_cast(this), address_cast(n_tame), key, key_tweak));
-            }
-          }
-          else
-          {
-            UNUSED(key_tweak);
-          }
-          Aal::prefetch(n_tame.unsafe_ptr());
-          return n_tame;
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         /**
          * Read the next pointer
@@ -228,35 +211,24 @@ namespace snmalloc
         BHeadPtr<BView, BQueue> read_next(
           const FreeListKey& key, address_t key_tweak, Domesticator domesticate)
         {
-          return domesticate(Object::decode_next(
-            address_cast(&this->next_object),
-            this->next_object,
-            key,
-            key_tweak));
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         /**
          * Check the signature of this free Object
          */
         void check_prev(address_t signed_prev)
         {
-          prev.check_prev(signed_prev);
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         /**
          * Clean up this object when removing it from the list.
          */
         void cleanup()
         {
-          if constexpr (mitigations(clear_meta))
-          {
-            this->next_object = nullptr;
-            if constexpr (mitigations(freelist_backward_edge))
-            {
-              this->prev.set_prev(0);
-            }
-          }
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
       };
 
       // Note the inverted template argument order, since BView is inferable.
@@ -265,9 +237,8 @@ namespace snmalloc
         SNMALLOC_CONCEPT(capptr::IsBound) BView>
       static BHeadPtr<BView, BQueue> make(CapPtr<void, BView> p)
       {
-        return CapPtr<Object::T<BQueue>, BView>::unsafe_from(
-          new (p.unsafe_ptr(), placement_token) Object::T());
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * A container-of operation to convert &f->next_object to f
@@ -276,9 +247,8 @@ namespace snmalloc
       static Object::T<BQueue>*
       from_next_ptr(CapPtr<Object::T<BQueue>, BQueue>* ptr)
       {
-        static_assert(offsetof(Object::T<BQueue>, next_object) == 0);
-        return reinterpret_cast<Object::T<BQueue>*>(ptr);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Encode a next pointer in the free list
@@ -295,36 +265,8 @@ namespace snmalloc
         const FreeListKey& key,
         address_t key_tweak)
       {
-        if constexpr (
-          mitigations(freelist_forward_edge) && aal_supports<PtrAuthentication>)
-        {
-          return unsafe_from_uintptr<Object::T<BQueue>>(
-            Aal::pointer_auth_sign_data(
-              unsafe_to_uintptr<Object::T<BQueue>>(next),
-              curr,
-              key.key_next ^ key_tweak));
-        }
-        else if constexpr (
-          mitigations(freelist_forward_edge) && !aal_supports<StrictProvenance>)
-        {
-          // Note we can consider other encoding schemes here.
-          //   * XORing curr and next.  This doesn't require any key material
-          //   * XORing (curr * key). This makes it harder to guess the
-          //     underlying key, as each location effectively has its own key.
-          // Curr is not used in the current encoding scheme.
-          UNUSED(curr);
-          return unsafe_from_uintptr<Object::T<BQueue>>(
-            unsafe_to_uintptr<Object::T<BQueue>>(next) ^ key.key_next ^
-            key_tweak);
-        }
-        else
-        {
-          UNUSED(curr);
-          UNUSED(key);
-          UNUSED(key_tweak);
-          return next;
-        }
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Encode next.  We perform two convenient little bits of type-level
@@ -350,9 +292,8 @@ namespace snmalloc
         const FreeListKey& key,
         address_t key_tweak)
       {
-        return BQueuePtr<BQueue>::unsafe_from(
-          code_next(curr, next.unsafe_ptr(), key, key_tweak));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Decode next.  While traversing a queue, BView and BQueue here will
@@ -378,38 +319,16 @@ namespace snmalloc
         const FreeListKey& key,
         address_t key_tweak)
       {
-        if constexpr (
-          mitigations(freelist_forward_edge) && aal_supports<PtrAuthentication>)
-        {
-          return BHeadPtr<BView, BQueue>::unsafe_from(
-            unsafe_from_uintptr<Object::T<BQueue>>(Aal::pointer_auth_auth_data(
-              unsafe_to_uintptr<Object::T<BQueue>>(next.unsafe_ptr()),
-              curr,
-              key.key_next ^ key_tweak)));
-        }
-        else
-        {
-          return BHeadPtr<BView, BQueue>::unsafe_from(
-            code_next(curr, next.unsafe_ptr(), key, key_tweak));
-        }
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       template<
         SNMALLOC_CONCEPT(capptr::IsBound) BView,
         SNMALLOC_CONCEPT(capptr::IsBound) BQueue>
       static void assert_view_queue_bounds()
       {
-        static_assert(
-          BView::wildness == capptr::dimension::Wildness::Tame,
-          "Free Object View must be domesticated, justifying raw pointers");
-
-        static_assert(
-          stl::is_same_v<
-            typename BQueue::template with_wildness<
-              capptr::dimension::Wildness::Tame>,
-            BView>,
-          "Free Object Queue bounds must match View bounds (but may be Wild)");
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       template<
         SNMALLOC_CONCEPT(capptr::IsBound) BView,
@@ -421,22 +340,8 @@ namespace snmalloc
         address_t key_tweak,
         BHeadPtr<BView, BQueue> next_value)
       {
-        assert_view_queue_bounds<BView, BQueue>();
-
-        if constexpr (mitigations(freelist_backward_edge))
-        {
-          next->prev.set_prev(signed_prev(
-            address_cast(curr), address_cast(next), key, key_tweak));
-        }
-        else
-        {
-          UNUSED(next);
-          UNUSED(key);
-          UNUSED(key_tweak);
-        }
-
-        *curr = encode_next(address_cast(curr), next_value, key, key_tweak);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Assign next_object and update its prev_encoded if
@@ -456,17 +361,15 @@ namespace snmalloc
         const FreeListKey& key,
         address_t key_tweak)
       {
-        store_nextish(curr, next, key, key_tweak, next);
-        return &(next->next_object);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       template<SNMALLOC_CONCEPT(capptr::IsBound) BQueue>
       static void store_null(
         BQueuePtr<BQueue>* curr, const FreeListKey& key, address_t key_tweak)
       {
-        *curr = encode_next(
-          address_cast(curr), BQueuePtr<BQueue>(nullptr), key, key_tweak);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Assign next_object and update its prev_encoded if SNMALLOC_CHECK_CLIENT
@@ -482,25 +385,8 @@ namespace snmalloc
         const FreeListKey& key,
         address_t key_tweak)
       {
-        static_assert(BView::wildness == capptr::dimension::Wildness::Tame);
-
-        if constexpr (mitigations(freelist_backward_edge))
-        {
-          next->prev.set_prev(signed_prev(
-            address_cast(curr), address_cast(next), key, key_tweak));
-        }
-        else
-        {
-          UNUSED(key);
-          UNUSED(key_tweak);
-        }
-
-        // Signature needs to be visible before item is linked in
-        // so requires release semantics.
-        curr->atomic_next_object.store(
-          encode_next(address_cast(&curr->next_object), next, key, key_tweak),
-          stl::memory_order_release);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       template<
         SNMALLOC_CONCEPT(capptr::IsBound) BView,
@@ -510,16 +396,8 @@ namespace snmalloc
         const FreeListKey& key,
         address_t key_tweak)
       {
-        static_assert(BView::wildness == capptr::dimension::Wildness::Tame);
-
-        curr->atomic_next_object.store(
-          encode_next(
-            address_cast(&curr->next_object),
-            BQueuePtr<BQueue>(nullptr),
-            key,
-            key_tweak),
-          stl::memory_order_relaxed);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
     static_assert(
@@ -554,30 +432,30 @@ namespace snmalloc
       address_t prev{0};
 
     protected:
-      constexpr Prev(address_t prev) : prev(prev) {}
+      constexpr Prev(address_t prev) : prev(prev) {
+    
+}
 
       constexpr Prev() = default;
 
       address_t replace(address_t next)
       {
-        auto p = prev;
-        prev = next;
-        return p;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
     class NoPrev
     {
     protected:
-      constexpr NoPrev(address_t){};
+      constexpr NoPrev(address_t){
+    
+};
       constexpr NoPrev() = default;
 
       address_t replace(address_t t)
       {
-        // This should never be called.
-        SNMALLOC_CHECK(false);
-        return t;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
     using IterBase =
@@ -601,13 +479,13 @@ namespace snmalloc
 
         SNMALLOC_FAST_PATH address_t get()
         {
-          return key_tweak;
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         void set(address_t kt)
         {
-          key_tweak = kt;
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
         constexpr KeyTweak() = default;
       };
@@ -616,10 +494,12 @@ namespace snmalloc
       {
         SNMALLOC_FAST_PATH address_t get()
         {
-          return 0;
-        }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
-        void set(address_t) {}
+        void set(address_t) {
+    __builtin_trap() /* STUB: not implemented */;
+}
       };
 
       SNMALLOC_NO_UNIQUE_ADDRESS
@@ -637,9 +517,8 @@ namespace snmalloc
         address_t kt)
       : IterBase(prev_value), curr(head)
       {
-        UNUSED(prev_value);
-        key_tweak.set(kt);
-      }
+    
+}
 
       constexpr Iter() = default;
 
@@ -648,16 +527,16 @@ namespace snmalloc
        */
       bool empty()
       {
-        return curr == nullptr;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Returns current head without affecting the iterator.
        */
       Object::BHeadPtr<BView, BQueue> peek()
       {
-        return curr;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Moves the iterator on, and returns the current value.
@@ -666,24 +545,8 @@ namespace snmalloc
       Object::BHeadPtr<BView, BQueue>
       take(const FreeListKey& key, Domesticator domesticate)
       {
-        auto c = curr;
-        auto next = curr->read_next(key, key_tweak.get(), domesticate);
-
-        Aal::prefetch(next.unsafe_ptr());
-        curr = next;
-
-        if constexpr (mitigations(freelist_backward_edge))
-        {
-          auto p = replace(signed_prev(
-            address_cast(c), address_cast(next), key, key_tweak.get()));
-          c->check_prev(p);
-        }
-        else
-          UNUSED(key);
-
-        c->cleanup();
-        return c;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
     /**
@@ -735,19 +598,18 @@ namespace snmalloc
 
       [[nodiscard]] Object::BQueuePtr<BQueue>* cast_end(uint32_t ix) const
       {
-        return reinterpret_cast<Object::BQueuePtr<BQueue>*>(end[ix]);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       void set_end(uint32_t ix, Object::BQueuePtr<BQueue>* p)
       {
-        end[ix] = reinterpret_cast<void**>(p);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       [[nodiscard]] Object::BHeadPtr<BView, BQueue> cast_head(uint32_t ix) const
       {
-        return Object::BHeadPtr<BView, BQueue>::unsafe_from(
-          static_cast<Object::T<BQueue>*>(head[ix]));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_NO_UNIQUE_ADDRESS
       stl::Array<uint16_t, RANDOM ? 2 : (TRACK_LENGTH ? 1 : 0)> length{};
@@ -760,15 +622,8 @@ namespace snmalloc
        */
       bool empty()
       {
-        for (size_t i = 0; i < LENGTH; i++)
-        {
-          if (end[i] != &head[i])
-          {
-            return false;
-          }
-        }
-        return true;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Adds an element to the builder
@@ -779,18 +634,8 @@ namespace snmalloc
         address_t key_tweak,
         LocalEntropy& entropy)
       {
-        uint32_t index;
-        if constexpr (RANDOM)
-          index = entropy.next_bit();
-        else
-          index = 0;
-
-        set_end(index, Object::store_next(cast_end(index), n, key, key_tweak));
-        if constexpr (TRACK_LENGTH)
-        {
-          length[index]++;
-        }
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Adds an element to the builder, if we are guaranteed that
@@ -806,13 +651,8 @@ namespace snmalloc
         const FreeListKey& key,
         address_t key_tweak)
       {
-        static_assert(RANDOM_ == RANDOM, "Don't set template parameter");
-        set_end(0, Object::store_next(cast_end(0), n, key, key_tweak));
-        if constexpr (TRACK_LENGTH)
-        {
-          length[0]++;
-        }
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Makes a terminator to a free list.
@@ -820,8 +660,8 @@ namespace snmalloc
       SNMALLOC_FAST_PATH void terminate_list(
         uint32_t index, const FreeListKey& key, address_t key_tweak)
       {
-        Object::store_null(cast_end(index), key, key_tweak);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Read head removing potential encoding
@@ -835,19 +675,14 @@ namespace snmalloc
       [[nodiscard]] Object::BHeadPtr<BView, BQueue> read_head(
         uint32_t index, const FreeListKey& key, address_t key_tweak) const
       {
-        return Object::decode_next(
-          address_cast(&head[index]), cast_head(index), key, key_tweak);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       address_t get_fake_signed_prev(
         uint32_t index, const FreeListKey& key, address_t key_tweak)
       {
-        return signed_prev(
-          address_cast(&head[index]),
-          address_cast(read_head(index, key, key_tweak)),
-          key,
-          key_tweak);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Close a free list, and set the iterator parameter
@@ -861,39 +696,8 @@ namespace snmalloc
       SNMALLOC_FAST_PATH uint16_t close(
         Iter<BView, BQueue>& fl, const FreeListKey& key, address_t key_tweak)
       {
-        uint32_t i;
-        if constexpr (RANDOM)
-        {
-          SNMALLOC_ASSERT(end[1] != &head[0]);
-          SNMALLOC_ASSERT(end[0] != &head[1]);
-
-          // Select longest list.
-          i = length[0] > length[1] ? 0 : 1;
-        }
-        else
-        {
-          i = 0;
-        }
-
-        terminate_list(i, key, key_tweak);
-
-        fl = {
-          read_head(i, key, key_tweak),
-          get_fake_signed_prev(i, key, key_tweak),
-          key_tweak};
-
-        end[i] = &head[i];
-
-        if constexpr (RANDOM)
-        {
-          length[i] = 0;
-          return length[1 - i];
-        }
-        else
-        {
-          return 0;
-        }
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Set the builder to a not building state.
@@ -901,33 +705,14 @@ namespace snmalloc
       constexpr void
       init(address_t slab, const FreeListKey& key, address_t key_tweak)
       {
-        for (size_t i = 0; i < LENGTH; i++)
-        {
-          end[i] = &head[i];
-          if constexpr (TRACK_LENGTH)
-          {
-            length[i] = 0;
-          }
-
-          // Head is not live when a building is initialised.
-          // We use this slot to store a pointer into the slab for the
-          // allocations. This then establishes the invariant that head is
-          // always (a possibly encoded) pointer into the slab, and thus
-          // the Freelist builder always knows which block it is referring too.
-          head[i] = Object::code_next(
-            address_cast(&head[i]),
-            useless_ptr_from_addr<Object::T<BQueue>>(slab),
-            key,
-            key_tweak);
-        }
-      }
+    
+}
 
       template<bool RANDOM_ = RANDOM>
       stl::enable_if_t<!RANDOM_, size_t> extract_segment_length()
       {
-        static_assert(RANDOM_ == RANDOM, "Don't set SFINAE parameter!");
-        return length[0];
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       template<bool RANDOM_ = RANDOM>
       stl::enable_if_t<

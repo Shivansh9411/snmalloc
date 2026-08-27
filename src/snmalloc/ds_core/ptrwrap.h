@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "concept.h"
@@ -22,15 +24,15 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE uintptr_t
   unsafe_to_uintptr(stl::enable_if_t<true, T>* p)
   {
-    return reinterpret_cast<uintptr_t>(p);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /** Convert a uintptr_t to a T*. */
   template<typename T>
   SNMALLOC_FAST_PATH_INLINE T* unsafe_from_uintptr(uintptr_t p)
   {
-    return reinterpret_cast<T*>(p);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * To assist in providing a uniform interface regardless of pointer wrapper,
@@ -280,9 +282,13 @@ namespace snmalloc
      */
     constexpr SNMALLOC_FAST_PATH CapPtr(const decltype(nullptr) n)
     : unsafe_capptr(n)
-    {}
+    {
+    
+}
 
-    constexpr SNMALLOC_FAST_PATH CapPtr() : CapPtr(nullptr) {}
+    constexpr SNMALLOC_FAST_PATH CapPtr() : CapPtr(nullptr) {
+    
+}
 
   private:
     /**
@@ -299,7 +305,9 @@ namespace snmalloc
 #  pragma warning(push)
 #  pragma warning(disable : 4702)
 #endif
-    constexpr explicit SNMALLOC_FAST_PATH CapPtr(T* p) : unsafe_capptr(p) {}
+    constexpr explicit SNMALLOC_FAST_PATH CapPtr(T* p) : unsafe_capptr(p) {
+    
+}
 #ifdef _MSC_VER
 #  pragma warning(pop)
 #endif
@@ -321,14 +329,13 @@ namespace snmalloc
     template<typename U>
     [[nodiscard]] SNMALLOC_FAST_PATH CapPtr<U, bounds> as_static() const
     {
-      return CapPtr<U, bounds>::unsafe_from(
-        static_cast<U*>(this->unsafe_capptr));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     [[nodiscard]] SNMALLOC_FAST_PATH CapPtr<void, bounds> as_void() const
     {
-      return this->as_static<void>();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * A more aggressive bounds-preserving cast, using reinterpret_cast
@@ -336,42 +343,38 @@ namespace snmalloc
     template<typename U>
     [[nodiscard]] SNMALLOC_FAST_PATH CapPtr<U, bounds> as_reinterpret() const
     {
-      return CapPtr<U, bounds>::unsafe_from(
-        reinterpret_cast<U*>(this->unsafe_capptr));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     SNMALLOC_FAST_PATH bool operator==(const CapPtr& rhs) const
     {
-      return this->unsafe_capptr == rhs.unsafe_capptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     SNMALLOC_FAST_PATH bool operator!=(const CapPtr& rhs) const
     {
-      return this->unsafe_capptr != rhs.unsafe_capptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     SNMALLOC_FAST_PATH bool operator<(const CapPtr& rhs) const
     {
-      return this->unsafe_capptr < rhs.unsafe_capptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     SNMALLOC_FAST_PATH T* operator->() const
     {
-      static_assert(
-        bounds::wildness != capptr::dimension::Wildness::Wild,
-        "Trying to dereference a Wild pointer");
-      return this->unsafe_capptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     [[nodiscard]] SNMALLOC_FAST_PATH T* unsafe_ptr() const
     {
-      return this->unsafe_capptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     [[nodiscard]] SNMALLOC_FAST_PATH uintptr_t unsafe_uintptr() const
     {
-      return unsafe_to_uintptr<T>(this->unsafe_capptr);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   namespace capptr

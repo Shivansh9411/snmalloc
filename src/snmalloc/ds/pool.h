@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds/ds.h"
@@ -46,7 +48,9 @@ namespace snmalloc
   template<typename T>
   class SingletonPoolState
   {
-    static void make_pool(PoolState<T>*) noexcept {}
+    static void make_pool(PoolState<T>*) noexcept {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   public:
     /**
@@ -55,8 +59,8 @@ namespace snmalloc
      */
     SNMALLOC_FAST_PATH static PoolState<T>& pool()
     {
-      return Singleton<PoolState<T>, &make_pool>::get();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -71,8 +75,8 @@ namespace snmalloc
   public:
     static capptr::Alloc<T> make()
     {
-      return capptr::Alloc<T>::unsafe_from(new T());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -97,37 +101,8 @@ namespace snmalloc
   public:
     static T* acquire()
     {
-      PoolState<T>& pool = get_state();
-
-      T* result{nullptr};
-      with(pool.lock, [&]() {
-        if (pool.front != nullptr)
-        {
-          auto p = pool.front;
-          auto next = p->next;
-          if (next == nullptr)
-          {
-            pool.back = nullptr;
-          }
-          pool.front = next;
-          p->set_in_use();
-          result = p.unsafe_ptr();
-        }
-      });
-
-      if (result != nullptr)
-        return result;
-
-      auto p = ConstructT::make();
-
-      with(pool.lock, [&]() {
-        p->list_next = pool.list;
-        pool.list = p;
-
-        p->set_in_use();
-      });
-      return p.unsafe_ptr();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return to the pool an object previously retrieved by `acquire`
@@ -136,30 +111,13 @@ namespace snmalloc
      */
     static void release(T* p)
     {
-      // The object's destructor is not run. If the object is "reallocated", it
-      // is returned without the constructor being run, so the object is reused
-      // without re-initialisation.
-      p->reset_in_use();
-      restore(p, p);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static T* extract(T* p = nullptr)
     {
-      PoolState<T>& pool = get_state();
-      // Returns a linked list of all objects in the stack, emptying the stack.
-      if (p == nullptr)
-      {
-        T* result;
-        with(pool.lock, [&]() {
-          result = pool.front.unsafe_ptr();
-          pool.front = nullptr;
-          pool.back = nullptr;
-        });
-        return result;
-      }
-
-      return p->next.unsafe_ptr();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return to the pool a list of object previously retrieved by `extract`
@@ -168,21 +126,8 @@ namespace snmalloc
      */
     static void restore(T* first, T* last)
     {
-      PoolState<T>& pool = get_state();
-      last->next = nullptr;
-      with(pool.lock, [&]() {
-        if (pool.front == nullptr)
-        {
-          pool.front = capptr::Alloc<T>::unsafe_from(first);
-        }
-        else
-        {
-          pool.back->next = capptr::Alloc<T>::unsafe_from(first);
-        }
-
-        pool.back = capptr::Alloc<T>::unsafe_from(last);
-      });
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return to the pool a list of object previously retrieved by `extract`
@@ -191,29 +136,13 @@ namespace snmalloc
      */
     static void restore_front(T* first, T* last)
     {
-      PoolState<T>& pool = get_state();
-      last->next = nullptr;
-
-      with(pool.lock, [&]() {
-        if (pool.front == nullptr)
-        {
-          pool.back = capptr::Alloc<T>::unsafe_from(last);
-        }
-        else
-        {
-          last->next = pool.front;
-        }
-        pool.front = capptr::Alloc<T>::unsafe_from(first);
-      });
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static T* iterate(T* p = nullptr)
     {
-      if (p == nullptr)
-        return get_state().list.unsafe_ptr();
-
-      return p->list_next.unsafe_ptr();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Put the stack in a consistent order.  This is helpful for systematic
@@ -223,33 +152,7 @@ namespace snmalloc
      */
     static void sort()
     {
-      // Marker is used to signify free elements.
-      auto marker = capptr::Alloc<T>::unsafe_from(reinterpret_cast<T*>(1));
-
-      // Extract all the elements and mark them as free.
-      T* curr = extract();
-      T* prev = nullptr;
-      while (curr != nullptr)
-      {
-        prev = curr;
-        curr = extract(curr);
-        // Assignment must occur after extract, otherwise extract would read the
-        // marker
-        prev->next = marker;
-      }
-
-      // Build a list of the free elements in the correct order.
-      // This is the opposite order to the list of all elements
-      // so that iterate works correctly.
-      curr = iterate();
-      while (curr != nullptr)
-      {
-        if (curr->next == marker)
-        {
-          restore_front(curr, curr);
-        }
-        curr = iterate(curr);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

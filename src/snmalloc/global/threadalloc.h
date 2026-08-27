@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #if defined(SNMALLOC_EXTERNAL_THREAD_ALLOC)
@@ -256,8 +258,8 @@ namespace snmalloc
   {
     static void cleanup(void*)
     {
-      ThreadAlloc::teardown();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   public:
     /**
@@ -271,8 +273,8 @@ namespace snmalloc
      */
     static void register_clean_up()
     {
-      __cxa_thread_atexit_impl(cleanup, nullptr, &__dso_handle);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 #  elif defined(SNMALLOC_USE_CXX11_DESTRUCTORS)
   class CheckInitCXX : public ThreadAlloc::CheckInitBase<CheckInitCXX>

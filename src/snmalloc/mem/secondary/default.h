@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "snmalloc/ds_core/defines.h"
@@ -15,33 +17,26 @@ namespace snmalloc
     static constexpr inline bool pass_through = true;
 
     SNMALLOC_FAST_PATH
-    static void initialize() {}
+    static void initialize() {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<class SizeAlign>
     SNMALLOC_FAST_PATH static void* allocate(SizeAlign&&)
     {
-      return nullptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     SNMALLOC_FAST_PATH
     static void deallocate(void* pointer)
     {
-      // If pointer is not null, then dealloc has been call on something
-      // it shouldn't be called on.
-      // TODO: Should this be tested even in the !CHECK_CLIENT case?
-      snmalloc_check_client(
-        mitigations(sanity_checks),
-        pointer == nullptr,
-        "Not allocated by snmalloc.");
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     SNMALLOC_FAST_PATH
     static size_t alloc_size(const void*)
     {
-      SNMALLOC_ASSERT(
-        false &&
-        "secondary alloc_size should never be invoked with default setup");
-      return 0;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

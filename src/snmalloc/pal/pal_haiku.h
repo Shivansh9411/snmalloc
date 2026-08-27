@@ -33,10 +33,7 @@ namespace snmalloc
      * Haiku does not provide madvise call per say only the posix equivalent.
      */
     static void notify_not_using(void* p, size_t size) noexcept
-    {
-      SNMALLOC_ASSERT(is_aligned_block<page_size>(p, size));
-      posix_madvise(p, size, POSIX_MADV_DONTNEED);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 } // namespace snmalloc
 #endif

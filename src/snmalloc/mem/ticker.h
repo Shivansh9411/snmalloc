@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds_core/ds_core.h"
@@ -43,58 +45,14 @@ namespace snmalloc
     template<typename T = void*>
     SNMALLOC_SLOW_PATH T check_tick_slow(T p = nullptr) noexcept
     {
-      uint64_t now_ms = PAL::time_in_ms();
-
-      // Set up clock.
-      if (last_query_ms == 0)
-      {
-        last_query_ms = now_ms;
-        count_down = 1;
-        counted = 1;
-        return p;
-      }
-
-      uint64_t duration_ms = now_ms - last_query_ms;
-      last_query_ms = now_ms;
-
-      // Check is below clock resolution
-      if (duration_ms == 0)
-      {
-        // Exponential back off
-        count_down = counted;
-        counted *= 2;
-        return p;
-      }
-
-      constexpr size_t deadline_in_ms = 50;
-
-      // Estimate number of ticks to get to the new deadline, based on the
-      // current interval
-      auto new_deadline_in_ticks =
-        ((1 + counted) * deadline_in_ms) / duration_ms;
-
-      counted = new_deadline_in_ticks;
-      count_down = new_deadline_in_ticks;
-
-      return p;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   public:
     template<typename T = void*>
     SNMALLOC_FAST_PATH T check_tick(T p = nullptr)
     {
-      if constexpr (pal_supports<Time, PAL>)
-      {
-        // Check before decrement, so that later calcations can use
-        // count_down == 0 for check on the next call.
-        // This is used if the ticks are way below the frequency of
-        // heart beat.
-        if (--count_down == 0)
-        {
-          return check_tick_slow(p);
-        }
-      }
-      return p;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

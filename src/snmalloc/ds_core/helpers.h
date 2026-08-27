@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "bits.h"
@@ -28,14 +30,13 @@ namespace snmalloc
   public:
     operator T()
     {
-      return static_cast<T>(value & (length - 1));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     Mod& operator=(const T v)
     {
-      value = v;
-      return *this;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
 #ifdef SNMALLOC_CHECK_CLIENT // TODO is this used/helpful?
@@ -78,7 +79,9 @@ namespace snmalloc
     F f;
 
   public:
-    OnDestruct(F f) : f(f) {}
+    OnDestruct(F f) : f(f) {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~OnDestruct()
     {
@@ -115,11 +118,8 @@ namespace snmalloc
      */
     void append_char(char c)
     {
-      if (insert < SafeLength)
-      {
-        buffer[insert++] = c;
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Append a string to the buffer.
@@ -127,11 +127,8 @@ namespace snmalloc
     template<size_t N>
     void append(const char (&s)[N])
     {
-      for (size_t i = 0; i < N - 1; i++)
-      {
-        append_char(s[i]);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /*
      * TODO: This is not quite the right thing we want to check, but it
@@ -162,136 +159,72 @@ namespace snmalloc
      */
     void append(decltype(nullptr))
     {
-      append("(nullptr)");
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Append a raw pointer to the buffer as a hex string.
      */
     void append(void* ptr)
     {
-      if (ptr == nullptr)
-      {
-        append(nullptr);
-        return;
-      }
-      append(static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(ptr)));
-      // TODO: CHERI bits.
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Append a literal pointer.
      */
     void append(const char* ptr)
     {
-      if (ptr == nullptr)
-      {
-        append(nullptr);
-        return;
-      }
-
-      while (char data = *ptr++)
-      {
-        append_char(data);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Append a signed integer to the buffer, as a decimal string.
      */
     void append(long long s)
     {
-      if (s < 0)
-      {
-        append_char('-');
-        s = 0 - s;
-      }
-      stl::Array<char, 20> buf{{0}};
-      const char digits[] = "0123456789";
-      for (long i = static_cast<long>(buf.size() - 1); i >= 0; i--)
-      {
-        buf[static_cast<size_t>(i)] = digits[s % 10];
-        s /= 10;
-      }
-      bool skipZero = true;
-      for (auto c : buf)
-      {
-        if (skipZero && (c == '0'))
-        {
-          continue;
-        }
-        skipZero = false;
-        append_char(c);
-      }
-      if (skipZero)
-      {
-        append_char('0');
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Append a size to the buffer, as a hex string.
      */
     void append(unsigned long long s)
     {
-      append_char('0');
-      append_char('x');
-      stl::Array<char, 16> buf{{0}};
-      const char hexdigits[] = "0123456789abcdef";
-      // Length of string including null terminator
-      static_assert(sizeof(hexdigits) == 0x11);
-      for (long i = static_cast<long>(buf.size() - 1); i >= 0; i--)
-      {
-        buf[static_cast<size_t>(i)] = hexdigits[s & 0xf];
-        s >>= 4;
-      }
-      bool skipZero = true;
-      for (auto c : buf)
-      {
-        if (skipZero && (c == '0'))
-        {
-          continue;
-        }
-        skipZero = false;
-        append_char(c);
-      }
-      if (skipZero)
-      {
-        append_char('0');
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Overload to force `long` to be promoted to `long long`.
      */
     void append(long x)
     {
-      append(static_cast<long long>(x));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Overload to force `unsigned long` to be promoted to `unsigned long long`.
      */
     void append(unsigned long x)
     {
-      append(static_cast<unsigned long long>(x));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Overload to force `int` to be promoted to `long long`.
      */
     void append(int x)
     {
-      append(static_cast<long long>(x));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Overload to force `unsigned int` to be promoted to `unsigned long long`.
      */
     void append(unsigned int x)
     {
-      append(static_cast<unsigned long long>(x));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Append with format string and arguments. Compiler
@@ -301,23 +234,8 @@ namespace snmalloc
     SNMALLOC_FAST_PATH_INLINE void
     append(const char* fmt, Head&& head, Tail&&... tail)
     {
-      for (;;)
-      {
-        if (fmt[0] == '\0')
-        {
-          error("Internal error: format string missing `{}`!");
-        }
-
-        if (fmt[0] == '{' && fmt[1] == '}')
-        {
-          append(stl::forward<Head>(head));
-          return append(fmt + 2, stl::forward<Tail>(tail)...);
-        }
-
-        append_char(*fmt);
-        fmt++;
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   public:
     /**
@@ -326,18 +244,16 @@ namespace snmalloc
     template<typename... Args>
     SNMALLOC_FAST_PATH MessageBuilder(const char* fmt, Args&&... args)
     {
-      buffer[SafeLength] = 0;
-      append(fmt, stl::forward<Args>(args)...);
-      append_char('\0');
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return the error buffer.
      */
     const char* get_message()
     {
-      return buffer.data();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -359,18 +275,14 @@ namespace snmalloc
   template<size_t BufferSize, typename... Args>
   [[noreturn]] inline void report_fatal_error(Args... args)
   {
-    MessageBuilder<BufferSize> msg{stl::forward<Args>(args)...};
-    error(msg.get_message());
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   template<size_t BufferSize, typename... Args>
   inline void message(Args... args)
   {
-    MessageBuilder<BufferSize> msg{stl::forward<Args>(args)...};
-    MessageBuilder<BufferSize> msg_tid{
-      "{}: {}", debug_get_tid(), msg.get_message()};
-    message_impl(msg_tid.get_message());
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Convenience type that has no fields / methods.

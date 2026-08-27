@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds/ds.h"
@@ -87,12 +89,16 @@ namespace snmalloc
      */
     constexpr MetaEntryBase(uintptr_t m, uintptr_t ras)
     : meta(m), remote_and_sizeclass(ras)
-    {}
+    {
+    
+}
 
     /**
      * Default constructor, zero initialises.
      */
-    constexpr MetaEntryBase() : MetaEntryBase(0, 0) {}
+    constexpr MetaEntryBase() : MetaEntryBase(0, 0) {
+    
+}
 
     /**
      * When a meta entry is in use by the back end, it exposes two words of
@@ -119,9 +125,8 @@ namespace snmalloc
      */
     [[nodiscard]] bool is_backend_owned() const
     {
-      return (REMOTE_BACKEND_MARKER & remote_and_sizeclass) ==
-        REMOTE_BACKEND_MARKER;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Returns true if this metaentry has not been claimed by the front or back
@@ -129,9 +134,8 @@ namespace snmalloc
      */
     [[nodiscard]] bool is_unowned() const
     {
-      return ((meta == 0) || (meta == META_BOUNDARY_BIT)) &&
-        (remote_and_sizeclass == 0);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Encode the remote and the sizeclass.
@@ -139,10 +143,8 @@ namespace snmalloc
     [[nodiscard]] static SNMALLOC_FAST_PATH uintptr_t
     encode(RemoteAllocator* remote, sizeclass_t sizeclass)
     {
-      /* remote might be nullptr; cast to uintptr_t before offsetting */
-      return pointer_offset(
-        reinterpret_cast<uintptr_t>(remote), sizeclass.raw());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return the remote and sizeclass in an implementation-defined encoding.
@@ -152,8 +154,8 @@ namespace snmalloc
      */
     [[nodiscard]] SNMALLOC_FAST_PATH uintptr_t get_remote_and_sizeclass() const
     {
-      return remote_and_sizeclass;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Explicit assignment operator, copies the data preserving the boundary bit
@@ -161,12 +163,8 @@ namespace snmalloc
      */
     MetaEntryBase& operator=(const MetaEntryBase& other)
     {
-      // Don't overwrite the boundary bit with the other's
-      meta = (other.meta & ~META_BOUNDARY_BIT) |
-        address_cast(meta & META_BOUNDARY_BIT);
-      remote_and_sizeclass = other.remote_and_sizeclass;
-      return *this;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * On some platforms, allocations originating from the OS may not be
@@ -177,18 +175,18 @@ namespace snmalloc
      */
     void set_boundary()
     {
-      meta |= META_BOUNDARY_BIT;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     [[nodiscard]] bool is_boundary() const
     {
-      return meta & META_BOUNDARY_BIT;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     bool clear_boundary_bit()
     {
-      return meta &= ~META_BOUNDARY_BIT;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ///@}
 
@@ -200,11 +198,8 @@ namespace snmalloc
      */
     [[nodiscard]] SNMALLOC_FAST_PATH RemoteAllocator* get_remote() const
     {
-      SNMALLOC_ASSERT(!is_backend_owned());
-      return reinterpret_cast<RemoteAllocator*>(
-        pointer_align_down<REMOTE_WITH_BACKEND_MARKER_ALIGN>(
-          get_remote_and_sizeclass()));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Returns true if this memory is owned by snmalloc.  Some backend memory
@@ -212,8 +207,8 @@ namespace snmalloc
      */
     [[nodiscard]] SNMALLOC_FAST_PATH bool is_owned() const
     {
-      return get_remote() != nullptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return the sizeclass.
@@ -225,12 +220,8 @@ namespace snmalloc
      */
     [[nodiscard]] SNMALLOC_FAST_PATH sizeclass_t get_sizeclass() const
     {
-      // TODO: perhaps remove static_cast with resolution of
-      // https://github.com/CTSRD-CHERI/llvm-project/issues/588
-      return sizeclass_t::from_raw(
-        static_cast<size_t>(get_remote_and_sizeclass()) &
-        (REMOTE_WITH_BACKEND_MARKER_ALIGN - 1));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Claim the meta entry for use by the back end.  This preserves the
@@ -239,9 +230,8 @@ namespace snmalloc
      */
     void claim_for_backend()
     {
-      meta = is_boundary() ? META_BOUNDARY_BIT : 0;
-      remote_and_sizeclass = REMOTE_BACKEND_MARKER;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * When used by the back end, the two words in a meta entry have no
@@ -291,7 +281,9 @@ namespace snmalloc
        * of the meta entry by code wishing to provide uniform storage to things
        * that are either in a meta entry or elsewhere.
        */
-      constexpr BackendStateWordRef(uintptr_t* v) : val(v) {}
+      constexpr BackendStateWordRef(uintptr_t* v) : val(v) {
+    
+}
 
       /**
        * Copy constructor.  Aliases the underlying storage.  Note that this is
@@ -307,8 +299,8 @@ namespace snmalloc
        */
       [[nodiscard]] uintptr_t get() const
       {
-        return (*val) & ~BACKEND_RESERVED_MASK;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Default copy assignment.  See the copy constructor for constraints on
@@ -324,16 +316,8 @@ namespace snmalloc
        */
       BackendStateWordRef& operator=(uintptr_t v)
       {
-        SNMALLOC_ASSERT_MSG(
-          ((v & BACKEND_RESERVED_MASK) == 0),
-          "The back end is not permitted to use the low bits in the meta "
-          "entry. ({} & {}) == {}.",
-          v,
-          BACKEND_RESERVED_MASK,
-          (v & BACKEND_RESERVED_MASK));
-        *val = v | (static_cast<address_t>(*val) & BACKEND_RESERVED_MASK);
-        return *this;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Comparison operator.  Performs address comparison *not* value
@@ -341,8 +325,8 @@ namespace snmalloc
        */
       bool operator!=(const BackendStateWordRef& other) const
       {
-        return val != other.val;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       /**
        * Returns the address of the underlying storage in a form that can be
@@ -350,8 +334,8 @@ namespace snmalloc
        */
       address_t printable_address()
       {
-        return address_cast(val);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
     /**
@@ -361,18 +345,8 @@ namespace snmalloc
      */
     BackendStateWordRef get_backend_word(Word w)
     {
-      if (!is_backend_owned())
-      {
-        SNMALLOC_ASSERT_MSG(
-          is_unowned(),
-          "Meta entry is owned by the front end.  Meta: {}, "
-          "remote_and_sizeclass:{}",
-          meta,
-          remote_and_sizeclass);
-        claim_for_backend();
-      }
-      return {w == Word::One ? &meta : &remote_and_sizeclass};
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -453,13 +427,13 @@ namespace snmalloc
 
     uint16_t& needed()
     {
-      return needed_;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     bool& sleeping()
     {
-      return sleeping_;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Initialise FrontendSlabMetadata for a slab.
@@ -467,22 +441,8 @@ namespace snmalloc
     void initialise(
       smallsizeclass_t sizeclass, address_t slab, const FreeListKey& key)
     {
-      static_assert(
-        stl::is_base_of_v<FrontendSlabMetadata_Trait, BackendType>,
-        "Template should be a subclass of FrontendSlabMetadata");
-      free_queue.init(slab, key, this->as_key_tweak());
-      // Set up meta data as if the entire slab has been turned into a free
-      // list. This means we don't have to check for special cases where we have
-      // returned all the elements, but this is a slab that is still being bump
-      // allocated from. Hence, the bump allocator slab will never be returned
-      // for use in another size class.
-      set_sleeping(sizeclass, 0);
-
-      large_ = false;
-
-      new (&client_meta_, placement_token)
-        typename ClientMeta::StorageType[get_client_storage_count(sizeclass)];
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Make this a chunk represent a large allocation.
@@ -491,17 +451,8 @@ namespace snmalloc
      */
     void initialise_large(address_t slab, const FreeListKey& key)
     {
-      // We will push to this just to make the fast path clean.
-      free_queue.init(slab, key, this->as_key_tweak());
-
-      // Flag to detect that it is a large alloc on the slow path
-      large_ = true;
-
-      // Jump to slow path on first deallocation.
-      needed() = 1;
-
-      new (&client_meta_, placement_token) typename ClientMeta::StorageType();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Updates statistics for adding an entry to the free list, if the
@@ -512,8 +463,8 @@ namespace snmalloc
      */
     bool return_object()
     {
-      return (--needed()) == 0;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     class ReturnObjectsIterator
     {
@@ -525,33 +476,15 @@ namespace snmalloc
     public:
       ReturnObjectsIterator(uint16_t n, FrontendSlabMetadata* m)
       : _batch(n), _meta(m)
-      {}
+      {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       template<bool first>
       SNMALLOC_FAST_PATH bool step()
       {
-        // The first update must always return some positive number of objects.
-        SNMALLOC_ASSERT(!first || (_batch != 0));
-
-        /*
-         * Stop iteration when there are no more objects to return.  Perform
-         * this test only on non-first steps to avoid a branch on the hot path.
-         */
-        if (!first && _batch == 0)
-          return false;
-
-        if (SNMALLOC_LIKELY(_batch < _meta->needed()))
-        {
-          // Will not hit threshold for state transition
-          _meta->needed() -= _batch;
-          return false;
-        }
-
-        // Hit threshold for state transition, may yet hit another
-        _batch -= _meta->needed();
-        _meta->needed() = 0;
-        return true;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
     /**
@@ -565,23 +498,23 @@ namespace snmalloc
      */
     ReturnObjectsIterator return_objects(uint16_t n)
     {
-      return ReturnObjectsIterator(n, this);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     bool is_unused()
     {
-      return needed() == 0;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     bool is_sleeping()
     {
-      return sleeping();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     bool is_large()
     {
-      return large_;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Try to set this slab metadata to sleep.  If the remaining elements are
@@ -591,35 +524,13 @@ namespace snmalloc
     SNMALLOC_FAST_PATH bool
     set_sleeping(smallsizeclass_t sizeclass, uint16_t remaining)
     {
-      auto threshold = threshold_for_waking_slab(sizeclass);
-      if (remaining >= threshold)
-      {
-        // Set needed to at least one, possibly more so we only use
-        // a slab when it has a reasonable amount of free elements
-        auto allocated = sizeclass_to_slab_object_count(sizeclass);
-        needed() = allocated - remaining;
-        sleeping() = false;
-        return false;
-      }
-
-      sleeping() = true;
-      needed() = threshold - remaining;
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     SNMALLOC_FAST_PATH void set_not_sleeping(smallsizeclass_t sizeclass)
     {
-      auto allocated = sizeclass_to_slab_object_count(sizeclass);
-      needed() = allocated - threshold_for_waking_slab(sizeclass);
-
-      // Design ensures we can't move from full to empty.
-      // There are always some more elements to free at this
-      // point. This is because the threshold is always less
-      // than the count for the slab
-      SNMALLOC_ASSERT(needed() != 0);
-
-      sleeping() = false;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Allocates a free list from the meta data.
@@ -641,73 +552,41 @@ namespace snmalloc
       LocalEntropy& entropy,
       smallsizeclass_t sizeclass)
     {
-      auto& key = freelist::Object::key_root;
-
-      stl::remove_reference_t<decltype(fast_free_list)> tmp_fl;
-
-      auto remaining =
-        meta->free_queue.close(tmp_fl, key, meta->as_key_tweak());
-      auto p = tmp_fl.take(key, domesticate);
-      fast_free_list = tmp_fl;
-
-      if constexpr (mitigations(random_preserve))
-        entropy.refresh_bits();
-      else
-        UNUSED(entropy);
-
-      // This marks the slab as sleeping, and sets a wakeup
-      // when sufficient deallocations have occurred to this slab.
-      // Takes how many deallocations were not grabbed on this call
-      // This will be zero if there is no randomisation.
-      auto sleeping = meta->set_sleeping(sizeclass, remaining);
-
-      return {p, !sleeping};
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     // Returns a pointer to somewhere in the slab. May not be the
     // start of the slab.
     [[nodiscard]] address_t get_slab_interior(const FreeListKey& key) const
     {
-      return address_cast(free_queue.read_head(0, key, this->as_key_tweak()));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     [[nodiscard]] SNMALLOC_FAST_PATH address_t as_key_tweak() const noexcept
     {
-      return as_key_tweak(address_cast(this));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     [[nodiscard]] SNMALLOC_FAST_PATH static address_t
     as_key_tweak(address_t self)
     {
-      return self / alignof(FrontendSlabMetadata);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     typename ClientMeta::DataRef get_meta_for_object(size_t index)
     {
-      return ClientMeta::get(&client_meta_, index);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static size_t get_client_storage_count(smallsizeclass_t sizeclass)
     {
-      auto count = sizeclass_to_slab_object_count(sizeclass);
-      auto result = ClientMeta::required_count(count);
-      if (result == 0)
-        return 1;
-      return result;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static size_t get_extra_bytes(sizeclass_t sizeclass)
     {
-      if (sizeclass.is_small())
-        // We remove one from the extra-bytes as there is one in the metadata to
-        // start with.
-        return (get_client_storage_count(sizeclass.as_small()) - 1) *
-          sizeof(typename ClientMeta::StorageType);
-
-      // For large classes there is only a single entry, so this is covered by
-      // the existing entry in the metaslab, and further bytes are not required.
-      return 0;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -739,13 +618,8 @@ namespace snmalloc
     FrontendMetaEntry(SlabMetadata* meta, uintptr_t remote_and_sizeclass)
     : MetaEntryBase(unsafe_to_uintptr<SlabMetadata>(meta), remote_and_sizeclass)
     {
-      SNMALLOC_ASSERT_MSG(
-        (REMOTE_BACKEND_MARKER & remote_and_sizeclass) == 0,
-        "Setting a backend-owned value ({}) via the front-end interface is not "
-        "allowed",
-        remote_and_sizeclass);
-      remote_and_sizeclass &= ~REMOTE_BACKEND_MARKER;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Implicit copying of meta entries is almost certainly a bug and so the
@@ -759,9 +633,8 @@ namespace snmalloc
      */
     FrontendMetaEntry& operator=(const FrontendMetaEntry& other)
     {
-      MetaEntryBase::operator=(other);
-      return *this;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return the FrontendSlabMetadata metadata associated with this chunk,
@@ -770,9 +643,8 @@ namespace snmalloc
      */
     [[nodiscard]] SNMALLOC_FAST_PATH SlabMetadata* get_slab_metadata() const
     {
-      SNMALLOC_ASSERT(!is_backend_owned());
-      return unsafe_from_uintptr<SlabMetadata>(meta & ~META_BOUNDARY_BIT);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
 } // namespace snmalloc

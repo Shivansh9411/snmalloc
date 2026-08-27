@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds_core/ds_core.h"
@@ -23,17 +25,8 @@ namespace snmalloc
      */
     void add(T* element)
     {
-      auto prev = &elements;
-      auto curr = prev->load();
-      do
-      {
-        while (curr != nullptr)
-        {
-          prev = &(curr->pal_next);
-          curr = prev->load();
-        }
-      } while (!prev->compare_exchange_weak(curr, element));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Applies function to all the elements of the list
@@ -41,13 +34,8 @@ namespace snmalloc
     template<typename F>
     void apply_all(F func)
     {
-      T* curr = elements;
-      while (curr != nullptr)
-      {
-        func(curr);
-        curr = curr->pal_next;
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -63,7 +51,9 @@ namespace snmalloc
 
     PalNotificationObject(void (*pal_notify)(PalNotificationObject* self))
     : pal_notify(pal_notify)
-    {}
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /***
@@ -85,16 +75,16 @@ namespace snmalloc
      */
     void register_notification(PalNotificationObject* callback)
     {
-      callbacks.add(callback);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Calls the pal_notify of all the registered objects.
      */
     void notify_all()
     {
-      callbacks.apply_all([](auto curr) { curr->pal_notify(curr); });
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   class PalTimerObject
@@ -113,7 +103,9 @@ namespace snmalloc
   public:
     PalTimerObject(void (*pal_notify)(PalTimerObject* self), uint64_t repeat)
     : pal_notify(pal_notify), repeat(repeat)
-    {}
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -135,27 +127,12 @@ namespace snmalloc
      */
     void register_timer(PalTimerObject* timer)
     {
-      timers.add(timer);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     void check(uint64_t time_ms)
     {
-      static stl::AtomicBool lock{false};
-
-      // Deduplicate calls into here, and make single threaded.
-      if (lock.exchange(true, stl::memory_order_acquire))
-        return;
-
-      timers.apply_all([time_ms](PalTimerObject* curr) {
-        if (
-          (curr->last_run == 0) || ((time_ms - curr->last_run) > curr->repeat))
-        {
-          curr->last_run = time_ms;
-          curr->pal_notify(curr);
-        }
-      });
-
-      lock.store(false, stl::memory_order_release);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

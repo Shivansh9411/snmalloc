@@ -66,9 +66,7 @@ namespace snmalloc
      * read-only or pure reservations.
      */
     static int extra_mmap_flags(bool state_using)
-    {
-      return state_using ? 0 : MAP_NOCORE;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Notify platform that we will not be using these pages.
@@ -77,35 +75,19 @@ namespace snmalloc
      * discard the page and replace it with a CoW mapping of the zero page.
      */
     static void notify_not_using(void* p, size_t size) noexcept
-    {
-      SNMALLOC_ASSERT(is_aligned_block<page_size>(p, size));
-
-      if constexpr (Debug)
-        memset(p, 0x5a, size);
-
-      madvise(p, size, MADV_FREE);
-
-      if constexpr (mitigations(pal_enforce_access))
-      {
-        mprotect(p, size, PROT_NONE);
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Notify platform that these pages should be included in a core dump.
      */
     static void notify_do_dump(void* p, size_t size) noexcept
-    {
-      madvise(p, size, MADV_CORE);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Notify platform that these pages should not be included in a core dump.
      */
     static void notify_do_not_dump(void* p, size_t size) noexcept
-    {
-      madvise(p, size, MADV_NOCORE);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
 #  if defined(__CHERI_PURE_CAPABILITY__)
     static_assert(
@@ -120,63 +102,22 @@ namespace snmalloc
     template<typename T, SNMALLOC_CONCEPT(capptr::IsBound) B>
     static SNMALLOC_FAST_PATH CapPtr<T, capptr::user_address_control_type<B>>
     capptr_to_user_address_control(CapPtr<T, B> p)
-    {
-      if constexpr (Aal::aal_cheri_features & Aal::AndPermsTrapsUntagged)
-      {
-        if (p == nullptr)
-        {
-          return nullptr;
-        }
-      }
-      return CapPtr<T, capptr::user_address_control_type<B>>::unsafe_from(
-        __builtin_cheri_perms_and(
-          p.unsafe_ptr(), ~static_cast<unsigned int>(CHERI_PERM_SW_VMEM)));
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 #  endif
 
     using WaitingWord = unsigned int;
 
     template<typename T>
     static void wait_on_address(stl::Atomic<T>& addr, T expected)
-    {
-      static_assert(
-        sizeof(T) == sizeof(WaitingWord) && alignof(T) == alignof(WaitingWord),
-        "T must be the same size and alignment as WaitingWord");
-      int backup = errno;
-      while (addr.load(stl::memory_order_relaxed) == expected)
-      {
-        _umtx_op(
-          &addr,
-          UMTX_OP_WAIT_UINT_PRIVATE,
-          static_cast<unsigned long>(expected),
-          nullptr,
-          nullptr);
-      }
-      errno = backup;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<typename T>
     static void notify_one_on_address(stl::Atomic<T>& addr)
-    {
-      static_assert(
-        sizeof(T) == sizeof(WaitingWord) && alignof(T) == alignof(WaitingWord),
-        "T must be the same size and alignment as WaitingWord");
-      _umtx_op(&addr, UMTX_OP_WAKE_PRIVATE, 1, nullptr, nullptr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<typename T>
     static void notify_all_on_address(stl::Atomic<T>& addr)
-    {
-      static_assert(
-        sizeof(T) == sizeof(WaitingWord) && alignof(T) == alignof(WaitingWord),
-        "T must be the same size and alignment as WaitingWord");
-      _umtx_op(
-        &addr,
-        UMTX_OP_WAKE_PRIVATE,
-        static_cast<unsigned long>(INT_MAX),
-        nullptr,
-        nullptr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 } // namespace snmalloc
 #endif

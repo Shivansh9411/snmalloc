@@ -49,16 +49,7 @@ namespace snmalloc
      * otherwise using getrandom
      */
     static uint64_t get_entropy64()
-    {
-#  if defined(SYS_getrandom)
-      uint64_t result;
-      if (getrandom(&result, sizeof(result), 0) != sizeof(result))
-        error("Failed to get system randomness");
-      return result;
-#  else
-      return PALPOSIX::dev_urandom();
-#  endif
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 } // namespace snmalloc
 #endif

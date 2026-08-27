@@ -27,3 +27,5 @@
 
 # rust target
 /target
+
+compile_commands.json

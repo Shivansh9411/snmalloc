@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 /**
  * The platform abstraction layer.  This defines an abstraction that exposes
  * services from the operating system or any equivalent environment.
@@ -71,13 +73,13 @@ namespace snmalloc
   [[noreturn]] SNMALLOC_SLOW_PATH SNMALLOC_USED_FUNCTION inline void
   error(const char* const str)
   {
-    DefaultPal::error(str);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_USED_FUNCTION inline void message_impl(const char* const str)
   {
-    DefaultPal::message(str);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   // Used to keep Superslab metadata committed.
   static constexpr size_t OS_PAGE_SIZE = DefaultPal::page_size;

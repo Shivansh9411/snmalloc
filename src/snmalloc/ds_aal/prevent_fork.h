@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include <snmalloc/aal/aal.h>
@@ -166,7 +168,9 @@ namespace snmalloc
   class PreventFork
   {
   public:
-    PreventFork() {}
+    PreventFork() {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~PreventFork() {}
   };

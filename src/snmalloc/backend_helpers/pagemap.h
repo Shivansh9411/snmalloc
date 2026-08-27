@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds/ds.h"
@@ -59,11 +61,8 @@ namespace snmalloc
     SNMALLOC_FAST_PATH
     static void set_metaentry(address_t p, size_t size, const Entry& t)
     {
-      for (address_t a = p; a < p + size; a += MIN_CHUNK_SIZE)
-      {
-        concretePagemap.set(a, t);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Get the metadata associated with a chunk.
@@ -74,8 +73,8 @@ namespace snmalloc
     template<bool potentially_out_of_range = false>
     SNMALLOC_FAST_PATH static const auto& get_metaentry(address_t p)
     {
-      return concretePagemap.template get<potentially_out_of_range>(p);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Get the metadata associated with a chunk.
@@ -86,8 +85,8 @@ namespace snmalloc
     template<bool potentially_out_of_range = false>
     SNMALLOC_FAST_PATH static auto& get_metaentry_mut(address_t p)
     {
-      return concretePagemap.template get_mut<potentially_out_of_range>(p);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Register a range in the pagemap as in-use, requiring it to allow writing
@@ -98,21 +97,8 @@ namespace snmalloc
      */
     static bool register_range(capptr::Arena<void> p, size_t sz)
     {
-      auto result = concretePagemap.register_range(address_cast(p), sz);
-
-      if (!result)
-      {
-        return false;
-      }
-
-      if constexpr (!CONSOLIDATE_PAL_ALLOCS)
-      {
-        // Mark start of allocation in pagemap.
-        auto& entry = get_metaentry_mut(address_cast(p));
-        entry.set_boundary();
-      }
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return the bounds of the memory this back-end manages as a pair of
@@ -124,17 +110,15 @@ namespace snmalloc
       stl::enable_if_t<fixed_range_, stl::Pair<address_t, address_t>>
       get_bounds()
     {
-      static_assert(fixed_range_ == fixed_range, "Don't set SFINAE parameter!");
-
-      return concretePagemap.get_bounds();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return whether the pagemap is initialised, ready for access.
      */
     static bool is_initialised()
     {
-      return concretePagemap.is_initialised();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

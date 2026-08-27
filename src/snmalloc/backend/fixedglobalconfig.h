@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../backend_helpers/backend_helpers.h"
@@ -37,8 +39,8 @@ namespace snmalloc
       static SNMALLOC_FAST_PATH capptr::Arena<void>
       amplify(capptr::Alloc<void> c)
       {
-        return Aal::capptr_rebound(arena, c);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
   public:
@@ -56,8 +58,8 @@ namespace snmalloc
   public:
     static GlobalPoolState& pool()
     {
-      return alloc_pool;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /*
      * The obvious
@@ -80,30 +82,8 @@ namespace snmalloc
 
     static void init(LocalState* local_state, void* base, size_t length)
     {
-      UNUSED(local_state);
-
-      auto [heap_base, heap_length] =
-        Pagemap::concretePagemap.init(base, length);
-
-      // Make this a alloc_config constant.
-      if (length < MIN_HEAP_SIZE_FOR_THREAD_LOCAL_BUDDY)
-      {
-        LocalState::set_small_heap();
-      }
-
-      Authmap::arena = capptr::Arena<void>::unsafe_from(heap_base);
-
-      Pagemap::register_range(Authmap::arena, heap_length);
-
-      // Push memory into the global range.
-      range_to_pow_2_blocks<MIN_CHUNK_BITS>(
-        capptr::Arena<void>::unsafe_from(heap_base),
-        heap_length,
-        [&](capptr::Arena<void> p, size_t sz, bool) {
-          typename LocalState::GlobalR g;
-          g.dealloc_range(p, sz);
-        });
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /* Verify that a pointer points into the region managed by this config */
     template<typename T, SNMALLOC_CONCEPT(capptr::IsBound) B>
@@ -112,24 +92,7 @@ namespace snmalloc
       typename B::template with_wildness<capptr::dimension::Wildness::Tame>>
     capptr_domesticate(LocalState* ls, CapPtr<T, B> p)
     {
-      static_assert(B::wildness == capptr::dimension::Wildness::Wild);
-
-      static const size_t sz = sizeof(
-        stl::
-          conditional_t<stl::is_same_v<stl::remove_cv_t<T>, void>, void*, T>);
-
-      UNUSED(ls);
-      auto address = address_cast(p);
-      auto [base, length] = Pagemap::get_bounds();
-      if ((address - base > (length - sz)) || (length < sz))
-      {
-        return nullptr;
-      }
-
-      return CapPtr<
-        T,
-        typename B::template with_wildness<capptr::dimension::Wildness::Tame>>::
-        unsafe_from(p.unsafe_ptr());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 }

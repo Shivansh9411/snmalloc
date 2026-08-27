@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #ifdef _MSC_VER
@@ -36,24 +38,16 @@ namespace snmalloc
      */
     static inline void pause()
     {
-#ifdef _MSC_VER
-      _mm_pause();
-#else
-      asm volatile("pause");
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Issue a prefetch hint at the specified address.
      */
     static inline void prefetch(void* ptr)
     {
-#ifdef _MSC_VER
-      _mm_prefetch(reinterpret_cast<const char*>(ptr), _MM_HINT_T0);
-#else
-      asm volatile("prefetcht0 %0" ::"m"(ptr));
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return a cycle counter value.
@@ -62,8 +56,8 @@ namespace snmalloc
      */
     static inline uint64_t tick()
     {
-      return 0;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   using AAL_Arch = AAL_x86_sgx;

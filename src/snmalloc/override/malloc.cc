@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #include "override.h"
 
 using namespace snmalloc;
@@ -10,46 +12,46 @@ extern "C"
 {
   SNMALLOC_EXPORT void* SNMALLOC_NAME_MANGLE(__malloc_end_pointer)(void* ptr)
   {
-    return snmalloc::libc::__malloc_end_pointer(ptr);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void* SNMALLOC_NAME_MANGLE(malloc)(size_t size)
   {
-    return snmalloc::libc::malloc(size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void SNMALLOC_NAME_MANGLE(free)(void* ptr)
   {
-    snmalloc::libc::free(ptr);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void SNMALLOC_NAME_MANGLE(free_sized)(void* ptr, size_t size)
   {
-    snmalloc::libc::free_sized(ptr, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void SNMALLOC_NAME_MANGLE(free_aligned_sized)(
     void* ptr, size_t alignment, size_t size)
   {
-    snmalloc::libc::free_aligned_sized(ptr, alignment, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void SNMALLOC_NAME_MANGLE(cfree)(void* ptr)
   {
-    snmalloc::libc::free(ptr);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void* SNMALLOC_NAME_MANGLE(calloc)(size_t nmemb, size_t size)
   {
-    return snmalloc::libc::calloc(nmemb, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT
   size_t SNMALLOC_NAME_MANGLE(malloc_usable_size)(
     MALLOC_USABLE_SIZE_QUALIFIER void* ptr)
   {
-    return snmalloc::libc::malloc_usable_size(ptr);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 #ifdef _WIN32
   SNMALLOC_EXPORT
@@ -62,13 +64,13 @@ extern "C"
   SNMALLOC_EXPORT
   size_t SNMALLOC_NAME_MANGLE(malloc_good_size)(size_t size)
   {
-    return round_size(size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void* SNMALLOC_NAME_MANGLE(realloc)(void* ptr, size_t size)
   {
-    return snmalloc::libc::realloc(ptr, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 #if !defined(SNMALLOC_NO_REALLOCARRAY)
   SNMALLOC_EXPORT void*
@@ -89,33 +91,32 @@ extern "C"
   SNMALLOC_EXPORT void*
   SNMALLOC_NAME_MANGLE(memalign)(size_t alignment, size_t size)
   {
-    return snmalloc::libc::memalign(alignment, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT void*
   SNMALLOC_NAME_MANGLE(aligned_alloc)(size_t alignment, size_t size)
   {
-    return snmalloc::libc::aligned_alloc(alignment, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   SNMALLOC_EXPORT int SNMALLOC_NAME_MANGLE(posix_memalign)(
     void** memptr, size_t alignment, size_t size)
   {
-    return snmalloc::libc::posix_memalign(memptr, alignment, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 #if !defined(__FreeBSD__) && !defined(__OpenBSD__)
   SNMALLOC_EXPORT void* SNMALLOC_NAME_MANGLE(valloc)(size_t size)
   {
-    return snmalloc::libc::memalign(OS_PAGE_SIZE, size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 #endif
 
   SNMALLOC_EXPORT void* SNMALLOC_NAME_MANGLE(pvalloc)(size_t size)
   {
-    return snmalloc::libc::memalign(
-      OS_PAGE_SIZE, (size + OS_PAGE_SIZE - 1) & ~(OS_PAGE_SIZE - 1));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 #if __has_include(<features.h>)
 #  include <features.h>

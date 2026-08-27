@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include <stddef.h>
@@ -75,40 +77,8 @@ namespace snmalloc
 
     inline SNMALLOC_FAST_PATH size_t clz(size_t x)
     {
-      SNMALLOC_ASSERT(x != 0); // Calling with 0 is UB on some implementations
-#if defined(_MSC_VER)
-#  ifdef USE_LZCNT
-#    ifdef _WIN64
-      return __lzcnt64(x);
-#    else
-      return __lzcnt((uint32_t)x);
-#    endif
-#  else
-      unsigned long index;
-
-#    ifdef _WIN64
-      _BitScanReverse64(&index, static_cast<unsigned __int64>(x));
-#    else
-      _BitScanReverse(&index, static_cast<unsigned long>(x));
-#    endif
-
-      return BITS - index - 1;
-#  endif
-#else
-      if constexpr (stl::is_same_v<unsigned long, size_t>)
-      {
-        return static_cast<size_t>(__builtin_clzl(x));
-      }
-      else if constexpr (stl::is_same_v<unsigned long long, size_t>)
-      {
-        return static_cast<size_t>(__builtin_clzll(x));
-      }
-      else if constexpr (stl::is_same_v<unsigned int, size_t>)
-      {
-        return static_cast<size_t>(__builtin_clz(x));
-      }
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     constexpr size_t rotr_const(size_t x, size_t n)
     {
@@ -126,29 +96,13 @@ namespace snmalloc
 
     inline size_t rotr(size_t x, size_t n)
     {
-#if defined(_MSC_VER)
-#  ifdef _WIN64
-      return _rotr64(static_cast<unsigned __int64>(x), static_cast<int>(n));
-#  else
-      return _rotr(static_cast<unsigned int>(x), static_cast<int>(n));
-#  endif
-#else
-      return rotr_const(x, n);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     inline size_t rotl(size_t x, size_t n)
     {
-#if defined(_MSC_VER)
-#  ifdef _WIN64
-      return _rotl64(static_cast<unsigned __int64>(x), static_cast<int>(n));
-#  else
-      return _rotl(static_cast<unsigned int>(x), static_cast<int>(n));
-#  endif
-#else
-      return rotl_const(x, n);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     constexpr size_t clz_const(size_t x)
     {
@@ -169,33 +123,8 @@ namespace snmalloc
 
     inline size_t ctz(size_t x)
     {
-      SNMALLOC_ASSERT(x != 0); // Calling with 0 is UB on some implementations
-
-#if defined(_MSC_VER) && !defined(__clang__)
-#  if defined(_M_ARM64) || defined(_M_ARM64EC)
-      unsigned long n = 0;
-      _BitScanForward64(&n, static_cast<unsigned __int64>(x));
-      return static_cast<size_t>(n);
-#  elif defined(_WIN64)
-      return _tzcnt_u64(static_cast<unsigned __int64>(x));
-#  else
-      return _tzcnt_u32(static_cast<unsigned int>(x));
-#  endif
-#else
-      if constexpr (stl::is_same_v<unsigned long, size_t>)
-      {
-        return static_cast<size_t>(__builtin_ctzl(x));
-      }
-      else if constexpr (stl::is_same_v<unsigned long long, size_t>)
-      {
-        return static_cast<size_t>(__builtin_ctzll(x));
-      }
-      else if constexpr (stl::is_same_v<unsigned int, size_t>)
-      {
-        return static_cast<size_t>(__builtin_ctz(x));
-      }
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     constexpr size_t ctz_const(size_t x)
     {
@@ -216,32 +145,8 @@ namespace snmalloc
 
     inline size_t umul(size_t x, size_t y, bool& overflow)
     {
-#if __has_builtin(__builtin_mul_overflow)
-      size_t prod;
-      overflow = __builtin_mul_overflow(x, y, &prod);
-      return prod;
-#elif defined(_MSC_VER)
-#  if defined(_M_ARM64) || defined(_M_ARM64EC)
-      size_t high_prod = __umulh(x, y);
-      size_t prod = x * y;
-      overflow = high_prod != 0;
-      return prod;
-#  elif defined(_WIN64)
-      size_t high_prod;
-      size_t prod = _umul128(x, y, &high_prod);
-      overflow = high_prod != 0;
-      return prod;
-#  else
-      UINT prod;
-      overflow = S_OK != UIntMult(UINT(x), UINT(y), &prod);
-      return prod;
-#  endif
-#else
-      size_t prod = x * y;
-      overflow = y && (x > ((size_t)-1 / y));
-      return prod;
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     constexpr SNMALLOC_FAST_PATH bool is_pow2(size_t x)
     {
@@ -250,22 +155,13 @@ namespace snmalloc
 
     inline SNMALLOC_FAST_PATH size_t next_pow2(size_t x)
     {
-      // Correct for numbers [0..MAX_SIZE >> 1).
-      // Returns 1 for x > (MAX_SIZE >> 1).
-      if (x <= 2)
-        return x;
-
-      return one_at_bit(BITS - clz(x - 1));
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     inline size_t next_pow2_bits(size_t x)
     {
-      // Correct for numbers [1..MAX_SIZE].
-      if (x == 1)
-        return 0;
-
-      return BITS - clz(x - 1);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     constexpr size_t next_pow2_const(size_t x)
     {

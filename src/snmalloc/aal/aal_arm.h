@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #if defined(__aarch64__) || defined(_M_ARM64) || defined(_M_ARM64EC)
@@ -52,39 +54,19 @@ namespace snmalloc
      */
     static inline void pause()
     {
-#ifdef _MSC_VER
-      __yield();
-#else
-      __asm__ volatile("yield");
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static inline void prefetch(void* ptr)
     {
-#ifdef _MSC_VER
-      __prefetch(ptr);
-#elif __has_builtin(__builtin_prefetch) && !defined(SNMALLOC_NO_AAL_BUILTINS)
-      __builtin_prefetch(ptr);
-#elif defined(SNMALLOC_VA_BITS_64)
-      __asm__ volatile("prfm pstl1keep, [%0]" : "=r"(ptr));
-#else
-      __asm__ volatile("pld\t[%0]" : "=r"(ptr));
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
 #if defined(SNMALLOC_VA_BITS_64)
     static inline uint64_t tick() noexcept
     {
-#  ifdef _MSC_VER
-      // ARM64_SYSREG(op0, op1, CRn, CRm, op2) encoding for CNTVCT_EL0.
-      return static_cast<uint64_t>(
-        _ReadStatusReg(ARM64_SYSREG(3, 3, 14, 0, 2)));
-#  else
-      uint64_t t;
-      __asm__ volatile("mrs %0, cntvct_el0" : "=r"(t));
-      return t;
-#  endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 #endif
 
 #if defined(SNMALLOC_COMPILER_SUPPORT_PACA_PACG) && \

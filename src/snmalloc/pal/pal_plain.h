@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds_core/ds_core.h"
@@ -12,21 +14,15 @@ namespace snmalloc
   {
   public:
     // Notify platform that we will not be using these pages
-    static void notify_not_using(void*, size_t) noexcept {}
+    static void notify_not_using(void*, size_t) noexcept {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     // Notify platform that we will not be using these pages
     template<ZeroMem zero_mem>
     static bool notify_using(void* p, size_t size) noexcept
     {
-      if constexpr (zero_mem == YesZero)
-      {
-        State::zero(p, size);
-      }
-      else
-      {
-        UNUSED(p, size);
-      }
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

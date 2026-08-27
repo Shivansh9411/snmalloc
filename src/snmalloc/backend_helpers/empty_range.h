@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "../ds_core/ds_core.h"
 
@@ -17,7 +19,7 @@ namespace snmalloc
 
     CapPtr<void, ChunkBounds> alloc_range(size_t)
     {
-      return nullptr;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

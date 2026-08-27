@@ -79,9 +79,7 @@ namespace snmalloc
     private:
       template<typename Head, typename... Args>
       static constexpr bool is_unqualified_any_of()
-      {
-        return (... || is_same_v<remove_cv_t<Head>, Args>);
-      }
+      { return {}; }
 
     public:
       static constexpr bool value = is_unqualified_any_of<

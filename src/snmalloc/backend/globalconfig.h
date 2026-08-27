@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../backend_helpers/backend_helpers.h"
@@ -97,41 +99,8 @@ namespace snmalloc
     // of allocators.
     SNMALLOC_SLOW_PATH static void ensure_init_slow()
     {
-      if (initialised)
-        return;
-
-      with(initialisation_lock, [&]() {
-#ifdef SNMALLOC_TRACING
-        message<1024>("Run init_impl");
-#endif
-
-        if (initialised)
-          return;
-
-        SecondaryAllocator::initialize();
-
-        LocalEntropy entropy;
-        entropy.init<Pal>();
-        // Initialise key for remote deallocation lists
-        entropy.make_free_list_key(RemoteAllocator::key_global);
-        entropy.make_free_list_key(freelist::Object::key_root);
-
-        // Need to randomise pagemap location. If requested and not a
-        // StrictProvenance architecture, randomize its table's location within
-        // a significantly larger address space allocation.
-        static constexpr bool pagemap_randomize =
-          mitigations(random_pagemap) && !aal_supports<StrictProvenance>;
-
-        Pagemap::concretePagemap.template init<pagemap_randomize>();
-
-        if constexpr (aal_supports<StrictProvenance>)
-        {
-          Authmap::init();
-        }
-
-        initialised.store(true, stl::memory_order_release);
-      });
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   public:
     /**
@@ -139,8 +108,8 @@ namespace snmalloc
      */
     static GlobalPoolState& pool()
     {
-      return alloc_pool;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static constexpr Flags Options{};
 
@@ -149,15 +118,12 @@ namespace snmalloc
     // and concurrency safe.
     SNMALLOC_FAST_PATH static void ensure_init()
     {
-      if (SNMALLOC_LIKELY(initialised.load(stl::memory_order_acquire)))
-        return;
-
-      ensure_init_slow();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static bool is_initialised()
     {
-      return initialised;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 /**
  * Several of the functions provided by the back end are optional.  This file
@@ -20,8 +22,8 @@ namespace snmalloc
   SNMALLOC_FAST_PATH auto call_is_initialised(T*, int)
     -> decltype(T::is_initialised())
   {
-    return T::is_initialised();
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * SFINAE helper.  Matched only if `T` does not implement `is_initialised`.
@@ -30,8 +32,8 @@ namespace snmalloc
   template<typename T>
   SNMALLOC_FAST_PATH auto call_is_initialised(T*, long)
   {
-    return true;
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   namespace detail
   {
@@ -83,26 +85,6 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE auto
   capptr_domesticate(typename Config::LocalState* ls, CapPtr<T, B> p)
   {
-    static_assert(
-      !detail::has_domesticate<Config, T, B>(0) ||
-        Config::Options.HasDomesticate,
-      "Back end provides domesticate function but opts out of using it ");
-
-    static_assert(
-      detail::has_domesticate<Config, T, B>(0) ||
-        !Config::Options.HasDomesticate,
-      "Back end does not provide capptr_domesticate and requests its use");
-    if constexpr (Config::Options.HasDomesticate)
-    {
-      return Config::capptr_domesticate(ls, p);
-    }
-    else
-    {
-      UNUSED(ls);
-      return CapPtr<
-        T,
-        typename B::template with_wildness<capptr::dimension::Wildness::Tame>>::
-        unsafe_from(p.unsafe_ptr());
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 } // namespace snmalloc

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../mem/metadata.h"
@@ -26,21 +28,8 @@ namespace snmalloc
 
       CapPtr<void, ChunkBounds> alloc_range(size_t size)
       {
-        auto base = parent.alloc_range(size);
-
-        if (base != nullptr)
-        {
-          auto result = Pagemap::register_range(base, size);
-          if (!result)
-          {
-            // If register_range fails, typically there is no recovery from this
-            // so just return nullptr.
-            return CapPtr<void, ChunkBounds>(nullptr);
-          }
-        }
-
-        return base;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
   };
 } // namespace snmalloc

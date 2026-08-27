@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #if defined(__powerpc64__)
@@ -29,8 +31,8 @@ namespace snmalloc
      */
     static inline void pause()
     {
-      __asm__ volatile("or 27,27,27"); // "yield"
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   using AAL_Arch = AAL_PowerPC;

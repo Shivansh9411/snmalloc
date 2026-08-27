@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "empty_range.h"
@@ -30,35 +32,23 @@ namespace snmalloc
 
       CapPtr<void, ChunkBounds> alloc_range(size_t size)
       {
-        auto result = parent.alloc_range(size);
-        if (result != nullptr)
-        {
-          auto prev = current_usage.fetch_add(size);
-          auto curr = peak_usage.load();
-          while (curr < prev + size)
-          {
-            if (peak_usage.compare_exchange_weak(curr, prev + size))
-              break;
-          }
-        }
-        return result;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       void dealloc_range(CapPtr<void, ChunkBounds> base, size_t size)
       {
-        current_usage -= size;
-        parent.dealloc_range(base, size);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       size_t get_current_usage()
       {
-        return current_usage.load();
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       size_t get_peak_usage()
       {
-        return peak_usage.load();
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
   };
 
@@ -71,12 +61,12 @@ namespace snmalloc
   public:
     size_t get_current_usage()
     {
-      return r1.get_current_usage() + r2.get_current_usage();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     size_t get_peak_usage()
     {
-      return r1.get_peak_usage() + r2.get_peak_usage();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

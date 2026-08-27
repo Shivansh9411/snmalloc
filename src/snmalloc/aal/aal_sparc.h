@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #if defined(__arch64__) // More reliable than __sparc64__
@@ -38,24 +40,18 @@ namespace snmalloc
      */
     static inline void pause()
     {
-      __asm__ volatile("rd %%ccr, %%g0" ::: "memory");
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static inline void prefetch(void* ptr)
     {
-#ifdef SNMALLOC_VA_BITS_64
-      __asm__ volatile("prefetch [%0], 0" ::"r"(ptr));
-#else
-      UNUSED(ptr);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static inline uint64_t tick()
     {
-      uint64_t tick;
-      __asm__ volatile("rd %%asr4, %0" : "=r"(tick));
-      return tick;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   using AAL_Arch = AAL_Sparc;

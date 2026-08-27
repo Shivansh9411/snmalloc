@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../aal/aal.h"
@@ -26,7 +28,9 @@ namespace snmalloc
 
     template<typename... Args>
     constexpr DebugFlagWord(Args&&... args) : flag(stl::forward<Args>(args)...)
-    {}
+    {
+    
+}
 
     /**
      * @brief set_owner
@@ -34,9 +38,8 @@ namespace snmalloc
      */
     void set_owner()
     {
-      SNMALLOC_ASSERT(ThreadIdentity() == owner);
-      owner = get_thread_identity();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * @brief clear_owner
@@ -44,9 +47,8 @@ namespace snmalloc
      */
     void clear_owner()
     {
-      SNMALLOC_ASSERT(get_thread_identity() == owner);
-      owner = ThreadIdentity();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * @brief assert_not_owned_by_current_thread
@@ -54,8 +56,8 @@ namespace snmalloc
      */
     void assert_not_owned_by_current_thread()
     {
-      SNMALLOC_ASSERT(get_thread_identity() != owner);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   private:
     /**
@@ -70,8 +72,8 @@ namespace snmalloc
      */
     static ThreadIdentity get_thread_identity()
     {
-      return debug_get_tid();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -89,13 +91,21 @@ namespace snmalloc
     template<typename... Args>
     constexpr ReleaseFlagWord(Args&&... args)
     : flag(stl::forward<Args>(args)...)
-    {}
+    {
+    
+}
 
-    void set_owner() {}
+    void set_owner() {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
-    void clear_owner() {}
+    void clear_owner() {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
-    void assert_not_owned_by_current_thread() {}
+    void assert_not_owned_by_current_thread() {
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
 #ifdef NDEBUG
@@ -116,22 +126,8 @@ namespace snmalloc
   public:
     FlagLock(FlagWord& lock) : lock(lock)
     {
-      while (
-        SNMALLOC_UNLIKELY(lock.flag.exchange(true, stl::memory_order_acquire)))
-      {
-        // assert_not_owned_by_current_thread is only called when the first
-        // acquiring is failed; which means the lock is already held somewhere
-        // else.
-        lock.assert_not_owned_by_current_thread();
-        // This loop is better for spin-waiting because it won't issue
-        // expensive write operation (xchg for example).
-        while (SNMALLOC_UNLIKELY(lock.flag.load(stl::memory_order_relaxed)))
-        {
-          Aal::pause();
-        }
-      }
-      lock.set_owner();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     ~FlagLock()
     {
@@ -143,7 +139,6 @@ namespace snmalloc
   template<typename F>
   inline void with(FlagWord& lock, F&& f)
   {
-    FlagLock l(lock);
-    f();
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 } // namespace snmalloc

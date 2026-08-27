@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "snmalloc/stl/atomic.h"
@@ -14,13 +16,6 @@ namespace snmalloc
    */
   inline size_t debug_get_tid() noexcept
   {
-    static thread_local size_t tid{0};
-    static stl::Atomic<size_t> tid_source{0};
-
-    if (tid == 0)
-    {
-      tid = ++tid_source;
-    }
-    return tid;
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 } // namespace snmalloc

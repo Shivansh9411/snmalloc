@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #ifdef _MSC_VER
@@ -32,27 +34,16 @@ namespace snmalloc
      */
     static inline uint64_t tickp()
     {
-      unsigned int aux;
-#if defined(_MSC_VER)
-      return __rdtscp(&aux);
-#else
-      return __builtin_ia32_rdtscp(&aux);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Issue a fully serialising instruction.
      */
     static inline void halt_out_of_order()
     {
-#if defined(_MSC_VER)
-      int cpu_info[4];
-      __cpuid(cpu_info, 0);
-#else
-      unsigned int eax, ebx, ecx, edx;
-      __get_cpuid(0, &eax, &ebx, &ecx, &edx);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   public:
     /**
@@ -70,32 +61,24 @@ namespace snmalloc
      */
     static inline void pause()
     {
-      _mm_pause();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Issue a prefetch hint at the specified address.
      */
     static inline void prefetch(void* ptr)
     {
-#if defined(_MSC_VER)
-      _m_prefetchw(ptr);
-#else
-      _mm_prefetch(reinterpret_cast<const char*>(ptr), _MM_HINT_ET0);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return a cycle counter value.
      */
     static inline uint64_t tick()
     {
-#if defined(_MSC_VER)
-      return __rdtsc();
-#else
-      return __builtin_ia32_rdtsc();
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return the cycle counter value that can be used to indicate the start of
@@ -104,9 +87,8 @@ namespace snmalloc
      */
     static inline uint64_t benchmark_time_start()
     {
-      halt_out_of_order();
-      return AAL_Generic<AAL_x86>::tick();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return the cycle counter value that can be used to indicate the end of a
@@ -115,10 +97,8 @@ namespace snmalloc
      */
     static inline uint64_t benchmark_time_end()
     {
-      uint64_t t = tickp();
-      halt_out_of_order();
-      return t;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   using AAL_Arch = AAL_x86;

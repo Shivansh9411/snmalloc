@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "pal_posix.h"
@@ -33,17 +35,7 @@ namespace snmalloc
      */
     static void notify_not_using(void* p, size_t size) noexcept
     {
-      SNMALLOC_ASSERT(is_aligned_block<OS::page_size>(p, size));
-
-      if constexpr (Debug)
-        memset(p, 0x5a, size);
-
-      madvise(p, size, MADV_FREE);
-
-      if constexpr (mitigations(pal_enforce_access))
-      {
-        mprotect(p, size, PROT_NONE);
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

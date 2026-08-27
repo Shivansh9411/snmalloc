@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "range_helpers.h"
 
@@ -24,13 +26,13 @@ namespace snmalloc
 
       CapPtr<void, ChunkBounds> alloc_range(size_t size)
       {
-        return parent.alloc_range(size);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       void dealloc_range(CapPtr<void, ChunkBounds> base, size_t size)
       {
-        parent.dealloc_range(base, size);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
   };
 } // namespace snmalloc

@@ -141,29 +141,7 @@ namespace snmalloc
      *
      */
     static void notify_not_using(void* p, size_t size) noexcept
-    {
-      SNMALLOC_ASSERT(is_aligned_block<page_size>(p, size));
-
-      if constexpr (Debug)
-        memset(p, 0x5a, size);
-
-      // `MADV_FREE_REUSABLE` can only be applied to writable pages,
-      // otherwise it's an error.
-      //
-      // `mach_vm_behavior_set` is observably slower in benchmarks.
-      //
-      // macOS 11 Big Sur may behave in an undocumented manner.
-      while (madvise(p, size, MADV_FREE_REUSABLE) == -1 && errno == EAGAIN)
-        ;
-
-      if constexpr (mitigations(pal_enforce_access))
-      {
-        // This must occur after `MADV_FREE_REUSABLE`.
-        //
-        // `mach_vm_protect` is observably slower in benchmarks.
-        mprotect(p, size, PROT_NONE);
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Notify platform that we will be using these pages.
@@ -190,92 +168,14 @@ namespace snmalloc
      */
     template<ZeroMem zero_mem>
     static bool notify_using(void* p, size_t size) noexcept
-    {
-      KeepErrno e;
-      SNMALLOC_ASSERT(
-        is_aligned_block<page_size>(p, size) || (zero_mem == NoZero));
-
-      if constexpr (zero_mem == YesZero)
-      {
-        void* r = mmap(
-          p,
-          size,
-          PROT_READ | PROT_WRITE,
-          MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED,
-          anonymous_memory_fd,
-          0);
-
-        if (SNMALLOC_LIKELY(r != MAP_FAILED))
-        {
-          return true;
-        }
-      }
-
-      if constexpr (mitigations(pal_enforce_access))
-      {
-        // Mark pages as writable for `madvise` below.
-        //
-        // `mach_vm_protect` is observably slower in benchmarks.
-        mprotect(p, size, PROT_READ | PROT_WRITE);
-      }
-
-      // `MADV_FREE_REUSE` can only be applied to writable pages,
-      // otherwise it's an error.
-      //
-      // `mach_vm_behavior_set` is observably slower in benchmarks.
-      //
-      // macOS 11 Big Sur may behave in an undocumented manner.
-      while (madvise(p, size, MADV_FREE_REUSE) == -1 && errno == EAGAIN)
-        ;
-
-      if constexpr (zero_mem == YesZero)
-      {
-        ::bzero(p, size);
-      }
-      return true;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     // Apple's `mmap` doesn't support user-specified alignment and only
     // guarantees mappings are aligned to the system page size, so we use
     // `mach_vm_map` instead.
     template<bool state_using>
     static void* reserve_aligned(size_t size) noexcept
-    {
-      SNMALLOC_ASSERT(bits::is_pow2(size));
-      SNMALLOC_ASSERT(size >= minimum_alloc_size);
-
-      // mask has least-significant bits set
-      mach_vm_offset_t mask = size - 1;
-
-      int flags = VM_FLAGS_ANYWHERE | default_mach_vm_map_flags;
-
-      // must be initialized to 0 or addr is interepreted as a lower-bound.
-      mach_vm_address_t addr = 0;
-
-      vm_prot_t prot = (state_using || !mitigations(pal_enforce_access)) ?
-        VM_PROT_READ | VM_PROT_WRITE :
-        VM_PROT_NONE;
-
-      kern_return_t kr = mach_vm_map(
-        mach_task_self(),
-        &addr,
-        size,
-        mask,
-        flags,
-        MEMORY_OBJECT_NULL,
-        0,
-        TRUE,
-        prot,
-        VM_PROT_READ | VM_PROT_WRITE,
-        VM_INHERIT_COPY);
-
-      if (SNMALLOC_UNLIKELY(kr != KERN_SUCCESS))
-      {
-        return nullptr;
-      }
-
-      return reinterpret_cast<void*>(addr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Source of Entropy
@@ -302,17 +202,7 @@ namespace snmalloc
      *
      */
     static uint64_t get_entropy64()
-    {
-      uint64_t result;
-      if (
-        CCRandomGenerateBytes(
-          reinterpret_cast<void*>(&result), sizeof(result)) != kCCSuccess)
-      {
-        error("Failed to get system randomness");
-      }
-
-      return result;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     using WaitingWord = uint32_t;
 #  ifndef SNMALLOC_APPLE_HAS_OS_SYNC_WAIT_ON_ADDRESS
@@ -323,58 +213,15 @@ namespace snmalloc
 
     template<class T>
     static void wait_on_address(stl::Atomic<T>& addr, T expected)
-    {
-      [[maybe_unused]] int errno_backup = errno;
-      while (addr.load(stl::memory_order_relaxed) == expected)
-      {
-#  ifdef SNMALLOC_APPLE_HAS_OS_SYNC_WAIT_ON_ADDRESS
-        os_sync_wait_on_address(
-          &addr, static_cast<uint64_t>(expected), sizeof(T), 0);
-#  else
-        __ulock_wait(
-          UL_COMPARE_AND_WAIT | ULF_NO_ERRNO,
-          &addr,
-          static_cast<uint64_t>(expected),
-          0);
-#  endif
-        errno = errno_backup;
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<class T>
     static void notify_one_on_address(stl::Atomic<T>& addr)
-    {
-#  ifdef SNMALLOC_APPLE_HAS_OS_SYNC_WAIT_ON_ADDRESS
-      os_sync_wake_by_address_any(&addr, sizeof(T), 0);
-#  else
-      // __ulock_wake can get interrupted, so retry until either waking up a
-      // waiter or failing because there are no waiters (ENOENT).
-      for (;;)
-      {
-        int ret = __ulock_wake(UL_COMPARE_AND_WAIT | ULF_NO_ERRNO, &addr, 0);
-        if (ret >= 0 || ret == -ENOENT)
-          return;
-      }
-#  endif
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<class T>
     static void notify_all_on_address(stl::Atomic<T>& addr)
-    {
-#  ifdef SNMALLOC_APPLE_HAS_OS_SYNC_WAIT_ON_ADDRESS
-      os_sync_wake_by_address_all(&addr, sizeof(T), 0);
-#  else
-      // __ulock_wake can get interrupted, so retry until either waking up a
-      // waiter or failing because there are no waiters (ENOENT).
-      for (;;)
-      {
-        int ret = __ulock_wake(
-          UL_COMPARE_AND_WAIT | ULF_NO_ERRNO | ULF_WAKE_ALL, &addr, 0);
-        if (ret >= 0 || ret == -ENOENT)
-          return;
-      }
-#  endif
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 } // namespace snmalloc
 #endif

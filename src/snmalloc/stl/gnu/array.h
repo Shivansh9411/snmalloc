@@ -16,19 +16,13 @@ namespace snmalloc
       __extension__ T _storage[N];
 
       [[nodiscard]] constexpr SNMALLOC_FAST_PATH size_t size() const
-      {
-        return N;
-      }
+      { return {}; }
 
       constexpr T& operator[](size_t i)
-      {
-        return _storage[i];
-      }
+      { return {}; }
 
       constexpr const T& operator[](size_t i) const
-      {
-        return _storage[i];
-      }
+      { return {}; }
 
       using value_type = T;
       using size_type = size_t;
@@ -36,82 +30,54 @@ namespace snmalloc
       using const_iterator = const T*;
 
       [[nodiscard]] constexpr SNMALLOC_FAST_PATH iterator begin()
-      {
-        return &_storage[0];
-      }
+      { return {}; }
 
       [[nodiscard]] constexpr SNMALLOC_FAST_PATH const_iterator begin() const
-      {
-        return &_storage[0];
-      }
+      { __builtin_trap() /* STUB: not implemented */; }
 
       [[nodiscard]] constexpr SNMALLOC_FAST_PATH iterator end()
-      {
-        return &_storage[N];
-      }
+      { return {}; }
 
       [[nodiscard]] constexpr SNMALLOC_FAST_PATH const_iterator end() const
-      {
-        return &_storage[N];
-      }
+      { __builtin_trap() /* STUB: not implemented */; }
 
       [[nodiscard]] constexpr SNMALLOC_FAST_PATH T* data()
-      {
-        return &_storage[0];
-      }
+      { return {}; }
 
       [[nodiscard]] constexpr SNMALLOC_FAST_PATH const T* data() const
-      {
-        return &_storage[0];
-      }
+      { return {}; }
     };
 
     template<typename T, size_t N>
     constexpr T* begin(Array<T, N>& a)
-    {
-      return a.begin();
-    }
+    { return {}; }
 
     template<typename T, size_t N>
     constexpr T* end(Array<T, N>& a)
-    {
-      return a.end();
-    }
+    { return {}; }
 
     template<typename T, size_t N>
     constexpr const T* begin(const Array<T, N>& a)
-    {
-      return a.begin();
-    }
+    { return {}; }
 
     template<typename T, size_t N>
     constexpr const T* end(const Array<T, N>& a)
-    {
-      return a.end();
-    }
+    { return {}; }
 
     template<typename T, size_t N>
     constexpr T* begin(T (&a)[N])
-    {
-      return &a[0];
-    }
+    { return {}; }
 
     template<typename T, size_t N>
     constexpr T* end(T (&a)[N])
-    {
-      return &a[N];
-    }
+    { return {}; }
 
     template<typename T, size_t N>
     constexpr const T* begin(const T (&a)[N])
-    {
-      return &a[0];
-    }
+    { return {}; }
 
     template<typename T, size_t N>
     constexpr const T* end(const T (&a)[N])
-    {
-      return &a[N];
-    }
+    { return {}; }
   } // namespace stl
 } // namespace snmalloc

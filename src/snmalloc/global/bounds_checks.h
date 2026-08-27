@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "globalalloc.h"
 #include "threadalloc.h"
@@ -55,28 +57,8 @@ namespace snmalloc
   SNMALLOC_SLOW_PATH SNMALLOC_UNUSED_FUNCTION inline FakeReturn
   report_fatal_bounds_error(const void* ptr, size_t len, const char* msg)
   {
-    if constexpr (FailFast)
-    {
-      UNUSED(ptr, len, msg);
-      SNMALLOC_FAST_FAIL();
-    }
-    else
-    {
-      void* p = const_cast<void*>(ptr);
-
-      auto range_end = pointer_offset(p, len);
-      auto object_end = external_pointer<OnePastEnd>(p);
-      report_fatal_error(
-        "Fatal Error!\n{}: \n\trange [{}, {})\n\tallocation [{}, "
-        "{})\nrange goes beyond allocation by {} bytes \n",
-        msg,
-        p,
-        range_end,
-        external_pointer<Start>(p),
-        object_end,
-        pointer_diff(object_end, range_end));
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Check whether a pointer + length is in the same object as the pointer.
@@ -94,20 +76,6 @@ namespace snmalloc
   SNMALLOC_FAST_PATH_INLINE auto check_bound(
     const void* ptr, size_t len, const char* msg, F f = []() {})
   {
-    if constexpr (PerformCheck)
-    {
-      if (SNMALLOC_LIKELY(len != 0))
-      {
-        if (SNMALLOC_UNLIKELY(remaining_bytes<Config>(address_cast(ptr)) < len))
-        {
-          return report_fatal_bounds_error(ptr, len, msg);
-        }
-      }
-    }
-    else
-    {
-      UNUSED(ptr, len, msg);
-    }
-    return f();
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 } // namespace snmalloc

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 /**
  * The snmalloc architecture abstraction layer.  This defines
  * CPU-architecture-specific functionality.
@@ -148,12 +150,8 @@ namespace snmalloc
      */
     static inline void prefetch(void* ptr) noexcept
     {
-#if __has_builtin(__builtin_prefetch) && !defined(SNMALLOC_NO_AAL_BUILTINS)
-      __builtin_prefetch(ptr, 1, 3);
-#else
-      Arch::prefetch(ptr);
-#endif
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Return an architecture-specific cycle counter.
@@ -165,52 +163,20 @@ namespace snmalloc
      */
     static inline uint64_t tick() noexcept
     {
-      if constexpr (
-        (Arch::aal_features & NoCpuCycleCounters) == NoCpuCycleCounters)
-      {
-        return 0;
-      }
-      else
-      {
-#if __has_builtin(__builtin_readcyclecounter) && !defined(__APPLE__) && \
-  !defined(__aarch64__) && !defined(_M_ARM64) && !defined(_M_ARM64EC) && \
-  !defined(__riscv) && !defined(SNMALLOC_NO_AAL_BUILTINS)
-        return __builtin_readcyclecounter();
-#else
-        return Arch::tick();
-#endif
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static SNMALLOC_FAST_PATH uintptr_t pointer_auth_sign_data(
       uintptr_t value, address_t storage_addr, uintptr_t tweak) noexcept
     {
-      if constexpr ((Arch::aal_features & PtrAuthentication) != 0)
-      {
-        return Arch::pointer_auth_sign_data(
-          value, static_cast<uintptr_t>(storage_addr), tweak);
-      }
-      else
-      {
-        UNUSED(storage_addr, tweak);
-        return value;
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static SNMALLOC_FAST_PATH uintptr_t pointer_auth_auth_data(
       uintptr_t value, address_t storage_addr, uintptr_t tweak) noexcept
     {
-      if constexpr ((Arch::aal_features & PtrAuthentication) != 0)
-      {
-        return Arch::pointer_auth_auth_data(
-          value, static_cast<uintptr_t>(storage_addr), tweak);
-      }
-      else
-      {
-        UNUSED(storage_addr, tweak);
-        return value;
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   template<class Arch>
@@ -233,14 +199,8 @@ namespace snmalloc
     static SNMALLOC_FAST_PATH CapPtr<T, BOut>
     capptr_bound(CapPtr<U, BIn> a, size_t size) noexcept
     {
-      static_assert(
-        capptr::is_spatial_refinement<BIn, BOut>(),
-        "capptr_bound must preserve non-spatial CapPtr dimensions");
-
-      UNUSED(size);
-      return CapPtr<T, BOut>::unsafe_from(
-        a.template as_static<T>().unsafe_ptr());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<
       typename T,
@@ -250,15 +210,13 @@ namespace snmalloc
     static SNMALLOC_FAST_PATH CapPtr<T, BOut>
     capptr_rebound(CapPtr<T, BOut> a, CapPtr<U, BIn> b) noexcept
     {
-      UNUSED(a);
-      return CapPtr<T, BOut>::unsafe_from(
-        b.template as_static<T>().unsafe_ptr());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static SNMALLOC_FAST_PATH size_t capptr_size_round(size_t sz) noexcept
     {
-      return sz;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc
 

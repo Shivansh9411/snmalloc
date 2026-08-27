@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../ds_core/ds_core.h"
@@ -7,33 +9,8 @@ namespace snmalloc
   template<size_t MIN_BITS, SNMALLOC_CONCEPT(capptr::IsBound) B, typename F>
   void range_to_pow_2_blocks(CapPtr<void, B> base, size_t length, F f)
   {
-    auto end = pointer_offset(base, length);
-    base = pointer_align_up(base, bits::one_at_bit(MIN_BITS));
-    end = pointer_align_down(end, bits::one_at_bit(MIN_BITS));
-    length = pointer_diff(base, end);
-
-    bool first = true;
-
-    // Find the minimum set of maximally aligned blocks in this range.
-    // Each block's alignment and size are equal.
-    while (length >= bits::one_at_bit(MIN_BITS))
-    {
-      size_t base_align_bits = bits::ctz(address_cast(base));
-      size_t length_align_bits = (bits::BITS - 1) - bits::clz(length);
-      size_t align_bits = bits::min(base_align_bits, length_align_bits);
-      size_t align = bits::one_at_bit(align_bits);
-
-      /*
-       * Now that we have found a maximally-aligned block, we can set bounds
-       * and be certain that we won't hit representation imprecision.
-       */
-      f(base, align, first);
-      first = false;
-
-      base = pointer_offset(base, align);
-      length -= align;
-    }
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /**
    * Forward definition to allow multiple template specialisations.
@@ -89,15 +66,8 @@ namespace snmalloc
     template<typename Anc>
     Anc* ancestor()
     {
-      if constexpr (stl::is_same_v<Anc, Parent>)
-      {
-        return &parent;
-      }
-      else
-      {
-        return parent.template ancestor<Anc>();
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -119,15 +89,8 @@ namespace snmalloc
     template<typename Anc>
     Anc* ancestor()
     {
-      if constexpr (stl::is_same_v<Anc, Parent>)
-      {
-        return &parent;
-      }
-      else
-      {
-        return parent.template ancestor<Anc>();
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   /**
@@ -150,14 +113,7 @@ namespace snmalloc
     template<typename Anc>
     Anc* ancestor()
     {
-      if constexpr (stl::is_same_v<Anc, Parent>)
-      {
-        return parent;
-      }
-      else
-      {
-        return parent->template ancestor<Anc>();
-      }
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

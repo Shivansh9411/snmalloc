@@ -30,40 +30,15 @@ namespace snmalloc
 
     template<class T>
     static void wait_on_address(std::atomic<T>& addr, T expected)
-    {
-      int backup = errno;
-      static_assert(
-        sizeof(T) == sizeof(WaitingWord) && alignof(T) == alignof(WaitingWord),
-        "T must be the same size and alignment as WaitingWord");
-      while (addr.load(std::memory_order_relaxed) == expected)
-      {
-        futex(
-          (uint32_t*)&addr,
-          FUTEX_WAIT_PRIVATE,
-          static_cast<int>(expected),
-          nullptr,
-          nullptr);
-      }
-      errno = backup;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<class T>
     static void notify_one_on_address(std::atomic<T>& addr)
-    {
-      static_assert(
-        sizeof(T) == sizeof(WaitingWord) && alignof(T) == alignof(WaitingWord),
-        "T must be the same size and alignment as WaitingWord");
-      futex((uint32_t*)&addr, FUTEX_WAKE_PRIVATE, 1, nullptr, nullptr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<class T>
     static void notify_all_on_address(std::atomic<T>& addr)
-    {
-      static_assert(
-        sizeof(T) == sizeof(WaitingWord) && alignof(T) == alignof(WaitingWord),
-        "T must be the same size and alignment as WaitingWord");
-      futex((uint32_t*)&addr, FUTEX_WAKE_PRIVATE, INT_MAX, nullptr, nullptr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 } // namespace snmalloc
 #endif

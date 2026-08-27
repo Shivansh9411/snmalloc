@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #ifndef SNMALLOC_PAL_NO_ALLOC_H
 #define SNMALLOC_PAL_NO_ALLOC_H
 
@@ -45,31 +47,33 @@ namespace snmalloc
      */
     static void print_stack_trace()
     {
-      BasePAL::print_stack_trace();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Report a message to the user.
      */
     static void message(const char* const str) noexcept
     {
-      BasePAL::message(str);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Report a fatal error an exit.
      */
     [[noreturn]] static void error(const char* const str) noexcept
     {
-      BasePAL::error(str);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Notify platform that we will not be using these pages.
      *
      * This is a no-op in this stub.
      */
-    static void notify_not_using(void*, size_t) noexcept {}
+    static void notify_not_using(void*, size_t) noexcept {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Notify platform that we will be using these pages.
@@ -79,16 +83,8 @@ namespace snmalloc
     template<ZeroMem zero_mem>
     static bool notify_using(void* p, size_t size) noexcept
     {
-      if constexpr (zero_mem == YesZero)
-      {
-        zero<true>(p, size);
-      }
-      else
-      {
-        UNUSED(p, size);
-      }
-      return true;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * OS specific function for zeroing memory.
@@ -99,8 +95,8 @@ namespace snmalloc
     template<bool page_aligned = false>
     static void zero(void* p, size_t size) noexcept
     {
-      memset(p, 0, size);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc
 

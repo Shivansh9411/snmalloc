@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 namespace snmalloc
@@ -27,7 +29,7 @@ namespace snmalloc
     template<typename Success, typename Restart, typename... Args>
     static auto check_init(Success s, Restart, Args...)
     {
-      return s();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

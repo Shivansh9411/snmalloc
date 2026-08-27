@@ -32,12 +32,7 @@ namespace snmalloc
      * DragonflyBSD does not have getentropy, so use getrandom instead.
      */
     static uint64_t get_entropy64()
-    {
-      uint64_t result;
-      if (getrandom(&result, sizeof(result), 0) != sizeof(result))
-        error("Failed to get system randomness");
-      return result;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 } // namespace snmalloc
 #endif

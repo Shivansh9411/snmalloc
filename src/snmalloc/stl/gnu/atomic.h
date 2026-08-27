@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "snmalloc/ds_core/defines.h"
@@ -46,22 +48,18 @@ namespace snmalloc
       // type conversion helper to avoid long c++ style casts
       SNMALLOC_FAST_PATH static int order(MemoryOrder mem_ord)
       {
-        return static_cast<int>(mem_ord);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH static int infer_failure_order(MemoryOrder mem_ord)
       {
-        if (mem_ord == MemoryOrder::RELEASE)
-          return order(MemoryOrder::RELAXED);
-        if (mem_ord == MemoryOrder::ACQ_REL)
-          return order(MemoryOrder::ACQUIRE);
-        return order(mem_ord);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH static T* addressof(T& ref)
       {
-        return __builtin_addressof(ref);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       // From libc++:
       // require types that are 1, 2, 4, 8, or 16 bytes in length to be aligned
@@ -78,7 +76,9 @@ namespace snmalloc
     public:
       SNMALLOC_FAST_PATH constexpr Atomic() = default;
 
-      SNMALLOC_FAST_PATH constexpr Atomic(T v) : val(v) {}
+      SNMALLOC_FAST_PATH constexpr Atomic(T v) : val(v) {
+    
+}
 
       SNMALLOC_FAST_PATH Atomic(const Atomic&) = delete;
       SNMALLOC_FAST_PATH Atomic& operator=(const Atomic&) = delete;
@@ -86,43 +86,34 @@ namespace snmalloc
       // Atomic load.
       SNMALLOC_FAST_PATH operator T()
       {
-        return load();
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T load(MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        T res;
-        __atomic_load(addressof(val), addressof(res), order(mem_ord));
-        return res;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       // Atomic store.
       // NOLINTNEXTLINE(misc-unconventional-assign-operator)
       SNMALLOC_FAST_PATH
       T operator=(T rhs)
       {
-        store(rhs);
-        return rhs;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH void
       store(T rhs, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        __atomic_store(addressof(val), addressof(rhs), order(mem_ord));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       // Atomic compare exchange
       SNMALLOC_FAST_PATH bool compare_exchange_strong(
         T& expected, T desired, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        return __atomic_compare_exchange(
-          addressof(val),
-          addressof(expected),
-          addressof(desired),
-          false,
-          order(mem_ord),
-          infer_failure_order(mem_ord));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       // Atomic compare exchange (separate success and failure memory orders)
       SNMALLOC_FAST_PATH bool compare_exchange_strong(
@@ -131,27 +122,15 @@ namespace snmalloc
         MemoryOrder success_order,
         MemoryOrder failure_order)
       {
-        return __atomic_compare_exchange(
-          addressof(val),
-          addressof(expected),
-          addressof(desired),
-          false,
-          order(success_order),
-          order(failure_order));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       // Atomic compare exchange (weak version)
       SNMALLOC_FAST_PATH bool compare_exchange_weak(
         T& expected, T desired, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        return __atomic_compare_exchange(
-          addressof(val),
-          addressof(expected),
-          addressof(desired),
-          true,
-          order(mem_ord),
-          infer_failure_order(mem_ord));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       // Atomic compare exchange (weak version with separate success and failure
       // memory orders)
@@ -161,86 +140,63 @@ namespace snmalloc
         MemoryOrder success_order,
         MemoryOrder failure_order)
       {
-        return __atomic_compare_exchange(
-          addressof(val),
-          addressof(expected),
-          addressof(desired),
-          true,
-          order(success_order),
-          order(failure_order));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T
       exchange(T desired, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        T ret;
-        __atomic_exchange(
-          addressof(val), addressof(desired), addressof(ret), order(mem_ord));
-        return ret;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T
       fetch_add(T increment, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_fetch_add(addressof(val), increment, order(mem_ord));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T
       fetch_or(T mask, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_fetch_or(addressof(val), mask, order(mem_ord));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T
       fetch_and(T mask, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_fetch_and(addressof(val), mask, order(mem_ord));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T
       fetch_sub(T decrement, MemoryOrder mem_ord = MemoryOrder::SEQ_CST)
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_fetch_sub(addressof(val), decrement, order(mem_ord));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T operator++()
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_add_fetch(
-          addressof(val), 1, order(MemoryOrder::SEQ_CST));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T operator--()
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_sub_fetch(
-          addressof(val), 1, order(MemoryOrder::SEQ_CST));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH const T operator++(int)
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_fetch_add(
-          addressof(val), 1, order(MemoryOrder::SEQ_CST));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH const T operator--(int)
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_fetch_sub(
-          addressof(val), 1, order(MemoryOrder::SEQ_CST));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       SNMALLOC_FAST_PATH T operator-=(T decrement)
       {
-        static_assert(stl::is_integral_v<T>, "T must be an integral type.");
-        return __atomic_sub_fetch(
-          addressof(val), decrement, order(MemoryOrder::SEQ_CST));
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
 
     using AtomicBool = Atomic<bool>;

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../mem/mem.h"
@@ -47,16 +49,17 @@ namespace snmalloc
     SNMALLOC_FAST_PATH
     DefaultPagemapEntryT(SlabMetadata* meta, uintptr_t ras)
     : FrontendMetaEntry<SlabMetadata>(meta, ras)
-    {}
+    {
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Copy assignment is used only by the pagemap.
      */
     DefaultPagemapEntryT& operator=(const DefaultPagemapEntryT& other)
     {
-      FrontendMetaEntry<SlabMetadata>::operator=(other);
-      return *this;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Default constructor.  This must be callable from the pagemap.

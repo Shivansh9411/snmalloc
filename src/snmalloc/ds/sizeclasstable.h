@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../pal/pal.h"
@@ -44,7 +46,9 @@ namespace snmalloc
 
     size_t value{0};
 
-    constexpr sizeclass_t(size_t value) : value(value) {}
+    constexpr sizeclass_t(size_t value) : value(value) {
+    
+}
 
   public:
     constexpr sizeclass_t() = default;
@@ -179,64 +183,8 @@ namespace snmalloc
 
     constexpr SizeClassTable()
     {
-      size_t max_capacity = 0;
-
-      for (smallsizeclass_t sizeclass(0); sizeclass < NUM_SMALL_SIZECLASSES;
-           sizeclass++)
-      {
-        auto& meta = fast_small(sizeclass);
-
-        size_t rsize =
-          bits::from_exp_mant<INTERMEDIATE_BITS, MIN_ALLOC_STEP_BITS>(
-            sizeclass);
-        meta.size = rsize;
-        size_t slab_bits = bits::max(
-          bits::next_pow2_bits_const(MIN_OBJECT_COUNT * rsize), MIN_CHUNK_BITS);
-
-        meta.slab_mask = bits::mask_bits(slab_bits);
-
-        auto& meta_slow = slow(sizeclass_t::from_small_class(sizeclass));
-        meta_slow.capacity =
-          static_cast<uint16_t>((meta.slab_mask + 1) / rsize);
-
-        meta_slow.waking = mitigations(random_larger_thresholds) ?
-          static_cast<uint16_t>(meta_slow.capacity / 4) :
-          static_cast<uint16_t>(bits::min((meta_slow.capacity / 4), 32));
-
-        if (meta_slow.capacity > max_capacity)
-        {
-          max_capacity = meta_slow.capacity;
-        }
-      }
-
-      // Get maximum precision to calculate largest division range.
-      DIV_MULT_SHIFT = bits::BITS - bits::next_pow2_bits_const(max_capacity);
-
-      for (smallsizeclass_t sizeclass(0); sizeclass < NUM_SMALL_SIZECLASSES;
-           sizeclass++)
-      {
-        // Calculate reciprocal division constant.
-        auto& meta = fast_small(sizeclass);
-        meta.div_mult = (bits::mask_bits(DIV_MULT_SHIFT) / meta.size) + 1;
-
-        size_t zero = 0;
-        meta.mod_zero_mult = (~zero / meta.size) + 1;
-      }
-
-      for (size_t sizeclass = 0; sizeclass < bits::BITS; sizeclass++)
-      {
-        auto lsc = sizeclass_t::from_large_class(sizeclass);
-        auto& meta = fast(lsc);
-        meta.size = sizeclass == 0 ? 0 : bits::one_at_bit(lsc.as_large());
-        meta.slab_mask = meta.size - 1;
-        // The slab_mask will do all the necessary work, so
-        // perform identity multiplication for the test.
-        meta.mod_zero_mult = 1;
-        // The slab_mask will do all the necessary work for division
-        // so collapse the calculated offset.
-        meta.div_mult = 0;
-      }
-    }
+    
+}
   };
 
   constexpr SizeClassTable sizeclass_metadata = SizeClassTable();
@@ -281,10 +229,8 @@ namespace snmalloc
 
   inline static size_t sizeclass_to_slab_sizeclass(smallsizeclass_t sizeclass)
   {
-    size_t ssize = sizeclass_to_slab_size(sizeclass);
-
-    return bits::next_pow2_bits(ssize) - MIN_CHUNK_BITS;
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   constexpr size_t slab_sizeclass_to_size(chunksizeclass_t sizeclass)
   {
@@ -375,13 +321,13 @@ namespace snmalloc
 
   inline static size_t large_size_to_chunk_size(size_t size)
   {
-    return bits::next_pow2(size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   inline static size_t large_size_to_chunk_sizeclass(size_t size)
   {
-    return bits::next_pow2_bits(size) - MIN_CHUNK_BITS;
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   constexpr SNMALLOC_PURE size_t sizeclass_lookup_index(const size_t s)
   {
@@ -403,39 +349,8 @@ namespace snmalloc
 
     constexpr SizeClassLookup()
     {
-      constexpr sizeclass_compress_t minimum_class =
-        static_cast<sizeclass_compress_t>(
-          size_to_sizeclass_const(MIN_ALLOC_SIZE));
-
-      /* Some unused sizeclasses is OK, but keep it within reason! */
-      static_assert(minimum_class < sizeclass_lookup_size);
-
-      size_t curr = 1;
-
-      sizeclass_compress_t sizeclass = 0;
-      for (; sizeclass < minimum_class; sizeclass++)
-      {
-        for (; curr <=
-             sizeclass_metadata.fast_small(smallsizeclass_t(sizeclass)).size;
-             curr += MIN_ALLOC_STEP_SIZE)
-        {
-          table[sizeclass_lookup_index(curr)] = minimum_class;
-        }
-      }
-
-      for (; sizeclass < NUM_SMALL_SIZECLASSES; sizeclass++)
-      {
-        for (; curr <=
-             sizeclass_metadata.fast_small(smallsizeclass_t(sizeclass)).size;
-             curr += MIN_ALLOC_STEP_SIZE)
-        {
-          auto i = sizeclass_lookup_index(curr);
-          if (i == sizeclass_lookup_size)
-            break;
-          table[i] = sizeclass;
-        }
-      }
-    }
+    
+}
   };
 
   constexpr SizeClassLookup sizeclass_lookup = SizeClassLookup();
@@ -466,50 +381,20 @@ namespace snmalloc
    */
   static inline sizeclass_t size_to_sizeclass_full(size_t size)
   {
-    if (is_small_sizeclass(size))
-    {
-      return sizeclass_t::from_small_class(size_to_sizeclass(size));
-    }
-    // bits::clz is undefined on 0, but we have size == 1 has already been
-    // handled here.  We conflate 0 and sizes larger than we can allocate.
-    return sizeclass_t::from_large_class(bits::clz(size - 1));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   inline SNMALLOC_FAST_PATH static size_t round_size(size_t size)
   {
-    if (is_small_sizeclass(size))
-    {
-      return sizeclass_to_size(size_to_sizeclass(size));
-    }
-
-    if (size == 0)
-    {
-      // If realloc(ptr, 0) returns nullptr, some consumers treat this as a
-      // reallocation failure and abort.  To avoid this, we round up the size of
-      // requested allocations to the smallest size class.  This can be changed
-      // on any platform that's happy to return nullptr from realloc(ptr,0) and
-      // should eventually become a configuration option.
-      return sizeclass_to_size(size_to_sizeclass(1));
-    }
-
-    if (size > bits::one_at_bit(bits::BITS - 1))
-    {
-      // This size is too large, no rounding should occur as will result in a
-      // failed allocation later.
-      return size;
-    }
-    return bits::next_pow2(size);
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   /// Returns the alignment that this size naturally has, that is
   /// all allocations of size `size` will be aligned to the returned value.
   inline SNMALLOC_FAST_PATH static size_t natural_alignment(size_t size)
   {
-    auto rsize = round_size(size);
-    if (size == 0)
-      return 1;
-    return bits::one_at_bit(bits::ctz(rsize));
-  }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
   constexpr SNMALLOC_FAST_PATH static size_t
   aligned_size(size_t alignment, size_t size)

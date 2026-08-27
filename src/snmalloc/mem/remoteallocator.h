@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "freelist_queue.h"
@@ -41,67 +43,28 @@ namespace snmalloc
   public:
     static auto emplace_in_alloc(capptr::Alloc<void> alloc)
     {
-      return CapPtr<BatchedRemoteMessage, capptr::bounds::Alloc>::unsafe_from(
-        new (alloc.unsafe_ptr(), placement_token) BatchedRemoteMessage());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static auto mk_from_freelist_builder(
       freelist::Builder<false, true>& flb,
       const FreeListKey& key,
       address_t key_tweak)
     {
-      size_t size = flb.extract_segment_length();
-
-      SNMALLOC_ASSERT(size < bits::one_at_bit(MAX_CAPACITY_BITS));
-
-      auto [first, last] = flb.extract_segment(key, key_tweak);
-
-      /*
-       * Preserve the last node's backpointer and change its type.  Because we
-       * use placement new to build our RemoteMessage atop the memory of a
-       * freelist::Object::T<> (to avoid UB) and the constructor may nullify
-       * the `prev` field, put it right back.  Ideally the compiler is smart
-       * enough to see that this is a no-op.
-       */
-      auto last_prev = last->prev;
-      auto self =
-        CapPtr<BatchedRemoteMessage, capptr::bounds::Alloc>::unsafe_from(
-          new (last.unsafe_ptr(), placement_token) BatchedRemoteMessage());
-      self->free_ring.prev = last_prev;
-
-      // XXX On CHERI, we could do a fair bit better if we had a primitive for
-      // extracting and discarding the offset.  That probably beats the dance
-      // done below, but it should work as it stands.
-
-      auto n = freelist::HeadPtr::unsafe_from(
-        unsafe_from_uintptr<freelist::Object::T<>>(
-          (static_cast<uintptr_t>(pointer_diff_signed(self, first))
-           << MAX_CAPACITY_BITS) +
-          size));
-
-      // Close the ring, storing our bit-packed value in the next field.
-      freelist::Object::store_nextish(
-        &self->free_ring.next_object, first, key, key_tweak, n);
-
-      return self;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static freelist::HeadPtr
     to_message_link(capptr::Alloc<BatchedRemoteMessage> m)
     {
-      return pointer_offset(m, offsetof(BatchedRemoteMessage, message_link))
-        .as_reinterpret<freelist::Object::T<>>();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static capptr::Alloc<BatchedRemoteMessage>
     from_message_link(freelist::HeadPtr chainPtr)
     {
-      return pointer_offset_signed(
-               chainPtr,
-               -static_cast<ptrdiff_t>(
-                 offsetof(BatchedRemoteMessage, message_link)))
-        .as_reinterpret<BatchedRemoteMessage>();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<SNMALLOC_CONCEPT(IsConfigLazy) Config, typename Domesticator_queue>
     SNMALLOC_FAST_PATH static stl::Pair<freelist::HeadPtr, uint16_t>
@@ -112,41 +75,8 @@ namespace snmalloc
       address_t key_tweak,
       Domesticator_queue domesticate)
     {
-      uintptr_t encoded =
-        m->free_ring.read_next(key, key_tweak, domesticate).unsafe_uintptr();
-
-      uint16_t decoded_size =
-        static_cast<uint16_t>(encoded) & bits::mask_bits(MAX_CAPACITY_BITS);
-      static_assert(sizeof(decoded_size) * 8 > MAX_CAPACITY_BITS);
-
-      /*
-       * Derive an out-of-bounds pointer to the next allocation, then use the
-       * authmap to reconstruct an in-bounds version, which we then immediately
-       * bound and rewild and then domesticate (how strange).
-       *
-       * XXX See above re: doing better on CHERI.
-       */
-      auto next = domesticate(
-        capptr_rewild(
-          Config::Backend::capptr_rederive_alloc(
-            pointer_offset_signed(
-              m, static_cast<ptrdiff_t>(encoded) >> MAX_CAPACITY_BITS),
-            objsize))
-          .template as_static<freelist::Object::T<>>());
-
-      if constexpr (mitigations(freelist_backward_edge))
-      {
-        next->check_prev(
-          signed_prev(address_cast(m), address_cast(next), key, key_tweak));
-      }
-      else
-      {
-        UNUSED(key);
-        UNUSED(key_tweak);
-      }
-
-      return {next.template as_static<freelist::Object::T<>>(), decoded_size};
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<SNMALLOC_CONCEPT(IsConfigLazy) Config, typename Domesticator_queue>
     static uint16_t ring_size(
@@ -155,40 +85,8 @@ namespace snmalloc
       address_t key_tweak,
       Domesticator_queue domesticate)
     {
-      uintptr_t encoded =
-        m->free_ring.read_next(key, key_tweak, domesticate).unsafe_uintptr();
-
-      uint16_t decoded_size =
-        static_cast<uint16_t>(encoded) & bits::mask_bits(MAX_CAPACITY_BITS);
-      static_assert(sizeof(decoded_size) * 8 > MAX_CAPACITY_BITS);
-
-      if constexpr (mitigations(freelist_backward_edge))
-      {
-        /*
-         * Like above, but we don't strictly need to rebound the pointer,
-         * since it's only used internally.  Still, doesn't hurt to bound
-         * to the free list linkage.
-         */
-        auto next = domesticate(
-          capptr_rewild(
-            Config::Backend::capptr_rederive_alloc(
-              pointer_offset_signed(
-                m, static_cast<ptrdiff_t>(encoded) >> MAX_CAPACITY_BITS),
-              sizeof(freelist::Object::T<>)))
-            .template as_static<freelist::Object::T<>>());
-
-        next->check_prev(
-          signed_prev(address_cast(m), address_cast(next), key, key_tweak));
-      }
-      else
-      {
-        UNUSED(key);
-        UNUSED(key_tweak);
-        UNUSED(domesticate);
-      }
-
-      return decoded_size;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   class BatchedRemoteMessageAssertions
@@ -220,26 +118,20 @@ namespace snmalloc
   public:
     static auto emplace_in_alloc(capptr::Alloc<void> alloc)
     {
-      return CapPtr<SingletonRemoteMessage, capptr::bounds::Alloc>::unsafe_from(
-        new (alloc.unsafe_ptr(), placement_token) SingletonRemoteMessage());
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static freelist::HeadPtr
     to_message_link(capptr::Alloc<SingletonRemoteMessage> m)
     {
-      return pointer_offset(m, offsetof(SingletonRemoteMessage, message_link))
-        .as_reinterpret<freelist::Object::T<>>();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     static capptr::Alloc<SingletonRemoteMessage>
     from_message_link(freelist::HeadPtr chainPtr)
     {
-      return pointer_offset_signed(
-               chainPtr,
-               -static_cast<ptrdiff_t>(
-                 offsetof(SingletonRemoteMessage, message_link)))
-        .as_reinterpret<SingletonRemoteMessage>();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<SNMALLOC_CONCEPT(IsConfigLazy) Config, typename Domesticator_queue>
     SNMALLOC_FAST_PATH static stl::Pair<freelist::HeadPtr, uint16_t>
@@ -250,9 +142,8 @@ namespace snmalloc
       address_t,
       Domesticator_queue)
     {
-      return {
-        m.as_reinterpret<freelist::Object::T<>>(), static_cast<uint16_t>(1)};
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<SNMALLOC_CONCEPT(IsConfigLazy) Config, typename Domesticator_queue>
     static uint16_t ring_size(
@@ -261,8 +152,8 @@ namespace snmalloc
       address_t,
       Domesticator_queue)
     {
-      return 1;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 
   class SingletonRemoteMessageAssertions
@@ -309,28 +200,24 @@ namespace snmalloc
 
     void invariant()
     {
-      list.invariant();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     void init()
     {
-      list.init();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     template<typename Domesticator_queue, typename Cb>
     void destroy_and_iterate(Domesticator_queue domesticate, Cb cb)
     {
-      auto cbwrap = [cb](freelist::HeadPtr p) SNMALLOC_FAST_PATH_LAMBDA {
-        cb(RemoteMessage::from_message_link(p));
-      };
-
-      return list.destroy_and_iterate(domesticate, cbwrap);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     inline bool can_dequeue()
     {
-      return list.can_dequeue();
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Pushes a list of messages to the queue. Each message from first to
@@ -345,11 +232,8 @@ namespace snmalloc
       capptr::Alloc<RemoteMessage> last,
       Domesticator_head domesticate_head)
     {
-      list.enqueue(
-        RemoteMessage::to_message_link(first),
-        RemoteMessage::to_message_link(last),
-        domesticate_head);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     /**
      * Destructively iterate the queue.  Each queue element is removed and fed
@@ -368,15 +252,12 @@ namespace snmalloc
       Domesticator_queue domesticate_queue,
       Cb cb)
     {
-      auto cbwrap = [cb](freelist::HeadPtr p) SNMALLOC_FAST_PATH_LAMBDA {
-        return cb(RemoteMessage::from_message_link(p));
-      };
-      list.dequeue(domesticate_head, domesticate_queue, cbwrap);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     alloc_id_t trunc_id()
     {
-      return address_cast(this);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 #include "../pal/pal.h"
 #include "empty_range.h"
@@ -49,30 +51,18 @@ namespace snmalloc
 
       CapPtr<void, ChunkBounds> alloc_range(size_t size)
       {
-        if (disable_range_)
-        {
-          // Use ancestor to bypass the optional range.
-          return this->template ancestor<ParentRange>()->alloc_range(size);
-        }
-
-        return parent.alloc_range(size);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       void dealloc_range(CapPtr<void, ChunkBounds> base, size_t size)
       {
-        if (disable_range_)
-        {
-          // Use ancestor to bypass the optional range.
-          this->template ancestor<ParentRange>()->dealloc_range(base, size);
-          return;
-        }
-        parent.dealloc_range(base, size);
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       static void disable_range()
       {
-        disable_range_ = true;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
     };
   };
 } // namespace snmalloc

@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "prevent_fork.h"
@@ -31,34 +33,7 @@ namespace snmalloc
      */
     inline SNMALLOC_SLOW_PATH static Object& get(bool* first = nullptr)
     {
-      // If defined should be initially false;
-      SNMALLOC_ASSERT(first == nullptr || *first == false);
-
-      auto state = initialised.load(stl::memory_order_acquire);
-      if (SNMALLOC_UNLIKELY(state == State::Uninitialised))
-      {
-        // A unix fork while initialising a singleton can lead to deadlock.
-        // Protect against this by not allowing a fork while attempting
-        // initialisation.
-        PreventFork pf;
-        snmalloc::UNUSED(pf);
-        if (initialised.compare_exchange_strong(
-              state, State::Initialising, stl::memory_order_relaxed))
-        {
-          init(&obj);
-          initialised.store(State::Initialised, stl::memory_order_release);
-          if (first != nullptr)
-            *first = true;
-        }
-      }
-
-      while (SNMALLOC_UNLIKELY(state != State::Initialised))
-      {
-        Aal::pause();
-        state = initialised.load(stl::memory_order_acquire);
-      }
-
-      return obj;
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 } // namespace snmalloc

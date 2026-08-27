@@ -67,9 +67,7 @@ namespace snmalloc
      * calls all the handlers registered with the PAL.
      */
     static void CALLBACK low_memory(_In_ PVOID, _In_ BOOLEAN)
-    {
-      low_memory_callbacks.notify_all();
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     // A list of reserved ranges, used to handle lazy commit on readonly pages.
     // We currently only need one, so haven't implemented a backup if the
@@ -82,72 +80,14 @@ namespace snmalloc
     // Exception handler for handling lazy commit on readonly pages.
     static LONG NTAPI
     HandleReadonlyLazyCommit(struct _EXCEPTION_POINTERS* ExceptionInfo)
-    {
-      // Check this is an AV
-      if (
-        ExceptionInfo->ExceptionRecord->ExceptionCode !=
-        EXCEPTION_ACCESS_VIOLATION)
-        return EXCEPTION_CONTINUE_SEARCH;
-
-      // Check this is a read access
-      if (ExceptionInfo->ExceptionRecord->ExceptionInformation[0] != 0)
-        return EXCEPTION_CONTINUE_SEARCH;
-
-      // Get faulting address from exception info.
-      snmalloc::address_t faulting_address =
-        ExceptionInfo->ExceptionRecord->ExceptionInformation[1];
-
-      bool found = false;
-      {
-        FlagLock lock(reserved_ranges_lock);
-        // Check if the address is in a reserved range.
-        for (auto& r : reserved_ranges)
-        {
-          if ((faulting_address - r.first) < r.second)
-          {
-            found = true;
-            break;
-          }
-        }
-      }
-
-      if (!found)
-        return EXCEPTION_CONTINUE_SEARCH;
-
-      // Commit the page as readonly
-      auto pagebase = snmalloc::bits::align_down(faulting_address, page_size);
-      VirtualAlloc((void*)pagebase, page_size, MEM_COMMIT, PAGE_READONLY);
-
-      // Resume execution
-      return EXCEPTION_CONTINUE_EXECUTION;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static void initialise_for_singleton(size_t*) noexcept
-    {
-      // Keep a handle for the exception handler, so we can remove it later
-      // when needed.
-      static PVOID g_Handler{};
-      // Destructor for removing exception handler.
-      static OnDestruct tidy([]() {
-        if (g_Handler)
-        {
-          RemoveVectoredExceptionHandler(g_Handler);
-          g_Handler = NULL; // Prevent dangling pointer
-        }
-      });
-      // Add exception handler for lazy commit.
-      if (!g_Handler)
-      {
-        g_Handler = AddVectoredExceptionHandler(1, HandleReadonlyLazyCommit);
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     // Ensure the exception handler is registered.
     static void initialise_readonly_av() noexcept
-    {
-      static Singleton<size_t, &initialise_for_singleton> init;
-      init.get();
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
   public:
     /**
@@ -178,11 +118,7 @@ namespace snmalloc
      * expensive operation and should not be on any fast paths.
      */
     static bool expensive_low_memory_check()
-    {
-      BOOL result;
-      QueryMemoryResourceNotification(lowMemoryObject, &result);
-      return result;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Register callback object for low-memory notifications.
@@ -191,102 +127,30 @@ namespace snmalloc
      */
     static void
     register_for_low_memory_callback(PalNotificationObject* callback)
-    {
-      // No error handling here - if this doesn't work, then we will just
-      // consume more memory.  There's nothing sensible that we could do in
-      // error handling.  We also leak both the low memory notification object
-      // handle and the wait object handle.  We'll need them until the program
-      // exits, so there's little point doing anything else.
-      //
-      // We only try to register once.  If this fails, give up.  Even if we
-      // create multiple PAL objects, we don't want to get more than one
-      // callback.
-      if (!registered_for_notifications.exchange(true))
-      {
-        lowMemoryObject =
-          CreateMemoryResourceNotification(LowMemoryResourceNotification);
-        HANDLE waitObject;
-        RegisterWaitForSingleObject(
-          &waitObject,
-          lowMemoryObject,
-          low_memory,
-          nullptr,
-          INFINITE,
-          WT_EXECUTEDEFAULT);
-      }
-
-      low_memory_callbacks.register_notification(callback);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static void message(const char* const str)
-    {
-      fputs(str, stderr);
-      fputc('\n', stderr);
-      fflush(stderr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     [[noreturn]] static void error(const char* const str)
-    {
-      message(str);
-      abort();
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /// Notify platform that we will not be using these pages
     static void notify_not_using(void* p, size_t size) noexcept
-    {
-      SNMALLOC_ASSERT(is_aligned_block<page_size>(p, size));
-
-      BOOL ok = VirtualFree(p, size, MEM_DECOMMIT);
-
-      if (!ok)
-        error("VirtualFree failed");
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /// Notify platform that we will be using these pages
     template<ZeroMem zero_mem>
     static bool notify_using(void* p, size_t size) noexcept
-    {
-      SNMALLOC_ASSERT(
-        is_aligned_block<page_size>(p, size) || (zero_mem == NoZero));
-
-      void* r = VirtualAlloc(p, size, MEM_COMMIT, PAGE_READWRITE);
-
-      return r != nullptr;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static bool notify_using_readonly(void* p, size_t size) noexcept
-    {
-      initialise_readonly_av();
-
-      {
-        FlagLock lock(reserved_ranges_lock);
-        for (auto& r : reserved_ranges)
-        {
-          if (r.first == 0)
-          {
-            r.first = (address_t)p;
-            r.second = size;
-            return true;
-          }
-        }
-      }
-
-      error("Implementation error: Too many lazy commit regions!");
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     /// OS specific function for zeroing memory
     template<bool page_aligned = false>
     static void zero(void* p, size_t size) noexcept
-    {
-      if (page_aligned || is_aligned_block<page_size>(p, size))
-      {
-        SNMALLOC_ASSERT(is_aligned_block<page_size>(p, size));
-        notify_not_using(p, size);
-        notify_using<YesZero>(p, size);
-      }
-      else
-        ::memset(p, 0, size);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
 #  ifdef PLATFORM_HAS_VIRTUALALLOC2
     template<bool state_using>
@@ -299,85 +163,31 @@ namespace snmalloc
      * Source of Entropy
      */
     static uint64_t get_entropy64()
-    {
-      uint64_t result;
-      if (
-        BCryptGenRandom(
-          nullptr,
-          reinterpret_cast<PUCHAR>(&result),
-          sizeof(result),
-          BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0)
-        error("Failed to get entropy.");
-      return result;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static uint64_t performance_counter_frequency()
-    {
-      static stl::Atomic<uint64_t> freq_cache = 0;
-      SNMALLOC_UNINITIALISED LARGE_INTEGER buf;
-
-      auto freq = freq_cache.load(stl::memory_order_relaxed);
-      if (SNMALLOC_UNLIKELY(freq == 0))
-      {
-        // On systems that run Windows XP or later, the function will always
-        // succeed and will thus never return zero.
-        ::QueryPerformanceFrequency(&buf);
-        freq = static_cast<uint64_t>(buf.QuadPart);
-        freq_cache.store(freq, stl::memory_order_relaxed);
-      }
-
-      return freq;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static uint64_t internal_time_in_ms()
-    {
-      constexpr uint64_t ms_per_second = 1000;
-      SNMALLOC_UNINITIALISED LARGE_INTEGER buf;
-      auto freq = performance_counter_frequency();
-      ::QueryPerformanceCounter(&buf);
-      return (static_cast<uint64_t>(buf.QuadPart) * ms_per_second) / freq;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static uint64_t tick()
-    {
-      if constexpr (
-        (Aal::aal_features & NoCpuCycleCounters) != NoCpuCycleCounters)
-      {
-        return Aal::tick();
-      }
-      else
-      {
-        constexpr uint64_t ns_per_second = 1'000'000'000;
-        SNMALLOC_UNINITIALISED LARGE_INTEGER buf;
-        auto freq = performance_counter_frequency();
-        ::QueryPerformanceCounter(&buf);
-        return (static_cast<uint64_t>(buf.QuadPart) * ns_per_second) / freq;
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
 #  ifdef PLATFORM_HAS_WAITONADDRESS
     using WaitingWord = char;
 
     template<class T>
     static void wait_on_address(stl::Atomic<T>& addr, T expected)
-    {
-      while (addr.load(stl::memory_order_relaxed) == expected)
-      {
-        ::WaitOnAddress(&addr, &expected, sizeof(T), INFINITE);
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<class T>
     static void notify_one_on_address(stl::Atomic<T>& addr)
-    {
-      ::WakeByAddressSingle(&addr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     template<class T>
     static void notify_all_on_address(stl::Atomic<T>& addr)
-    {
-      ::WakeByAddressAll(&addr);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 #  endif
   };
 
@@ -408,182 +218,55 @@ namespace snmalloc
   public:
     VirtualVector(
       size_t reserve_elems = MinReserve, size_t initial_commit = MinCommit)
-    {
-      reserve_and_commit(reserve_elems, initial_commit);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     ~VirtualVector()
-    {
-      if (data)
-      {
-        for (size_t i = size; i > 0; i--)
-        {
-          size_t index = i - 1;
-          if (data[index] == nullptr)
-            continue;
-
-          BOOL ok = VirtualFree(data[index], 0, MEM_RELEASE);
-
-          data[index] = nullptr;
-
-          if (!ok)
-          {
-            snmalloc::PALWindows::error("VirtualFree failed");
-          }
-        }
-
-        BOOL ok = VirtualFree(data, 0, MEM_RELEASE);
-
-        data = nullptr;
-
-        if (!ok)
-        {
-          snmalloc::PALWindows::error("VirtualFree failed");
-        }
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     void push_back(void* value)
-    {
-      snmalloc::FlagLock lock(push_back_lock);
-      ensure_capacity();
-      data[size++] = value;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
   private:
     // Simple max function (avoiding <algorithm>)
     static size_t max_size_t(size_t a, size_t b)
-    {
-      return a > b ? a : b;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     void ensure_capacity()
-    {
-      if (size >= committed_elements)
-      {
-        size_t grow = max_size_t(MinCommit, committed_elements / 2);
-        commit_more(committed_elements + grow);
-      }
-
-      if (size >= reserved_elements)
-      {
-        grow_reserved();
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     void reserve_and_commit(size_t reserve_elems, size_t commit_elems)
-    {
-      size_t reserve_bytes = reserve_elems * sizeof(void*);
-      void** new_block = (void**)VirtualAlloc(
-        nullptr, reserve_bytes, MEM_RESERVE, PAGE_READWRITE);
-      if (!new_block)
-        snmalloc::PALWindows::error("VirtualAlloc failed");
-
-      size_t commit_bytes = commit_elems * sizeof(void*);
-      if (!VirtualAlloc(new_block, commit_bytes, MEM_COMMIT, PAGE_READWRITE))
-      {
-        VirtualFree(new_block, 0, MEM_RELEASE);
-        snmalloc::PALWindows::error("VirtualAlloc failed");
-      }
-
-      data = new_block;
-      reserved_elements = reserve_elems;
-      committed_elements = commit_elems;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     void commit_more(size_t new_commit_elements)
-    {
-      if (new_commit_elements > reserved_elements)
-      {
-        grow_reserved();
-        return;
-      }
-
-      size_t old_bytes = committed_elements * sizeof(void*);
-      size_t new_bytes = new_commit_elements * sizeof(void*);
-      size_t commit_bytes = new_bytes - old_bytes;
-
-      if (commit_bytes > 0)
-      {
-        void* result = VirtualAlloc(
-          (char*)data + old_bytes, commit_bytes, MEM_COMMIT, PAGE_READWRITE);
-        if (!result)
-          error("VirtualAlloc failed");
-
-        committed_elements = new_commit_elements;
-      }
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     void grow_reserved()
-    {
-      size_t new_reserved =
-        reserved_elements == 0 ? MinReserve : reserved_elements * 2;
-      size_t new_commit = max_size_t(committed_elements, size + MinCommit);
-
-      void** new_block = (void**)VirtualAlloc(
-        nullptr, new_reserved * sizeof(void*), MEM_RESERVE, PAGE_READWRITE);
-      if (!new_block)
-        error("VirtualAlloc failed");
-
-      if (!VirtualAlloc(
-            new_block, new_commit * sizeof(void*), MEM_COMMIT, PAGE_READWRITE))
-      {
-        VirtualFree(new_block, 0, MEM_RELEASE);
-        error("VirtualAlloc failed");
-      }
-
-      // Copy existing values
-      for (size_t i = 0; i < size; ++i)
-      {
-        new_block[i] = data[i];
-      }
-
-      VirtualFree(data, 0, MEM_RELEASE);
-      data = new_block;
-      reserved_elements = new_reserved;
-      committed_elements = new_commit;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
   public:
     void*& operator[](size_t index)
-    {
-      return data[index];
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     const void* operator[](size_t index) const
-    {
-      return data[index];
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     size_t get_size() const
-    {
-      return size;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     size_t get_capacity() const
-    {
-      return committed_elements;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     void** begin()
-    {
-      return data;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     void** end()
-    {
-      return data + size;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     const void* const* begin() const
-    {
-      return data;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     const void* const* end() const
-    {
-      return data + size;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -595,43 +278,11 @@ namespace snmalloc
 #  ifdef PLATFORM_HAS_VIRTUALALLOC2
   template<bool state_using>
   void* PALWindows::reserve_aligned(size_t size) noexcept
-  {
-    SNMALLOC_ASSERT(bits::is_pow2(size));
-    SNMALLOC_ASSERT(size >= minimum_alloc_size);
-
-    DWORD flags = MEM_RESERVE;
-
-    if (state_using)
-      flags |= MEM_COMMIT;
-
-    // If we're on Windows 10 or newer, we can use the VirtualAlloc2
-    // function.  The FromApp variant is useable by UWP applications and
-    // cannot allocate executable memory.
-    MEM_ADDRESS_REQUIREMENTS addressReqs = {NULL, NULL, size};
-
-    MEM_EXTENDED_PARAMETER param = {
-      {MemExtendedParameterAddressRequirements, 0}, {0}};
-    // Separate assignment as MSVC doesn't support .Pointer in the
-    // initialisation list.
-    param.Pointer = &addressReqs;
-
-    void* ret = VirtualAlloc2FromApp(
-      nullptr, nullptr, size, flags, PAGE_READWRITE, &param, 1);
-
-    reservations.push_back(ret);
-
-    return ret;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 #  endif
 
   inline void* PALWindows::reserve(size_t size) noexcept
-  {
-    void* ret = VirtualAlloc(nullptr, size, MEM_RESERVE, PAGE_READWRITE);
-
-    reservations.push_back(ret);
-
-    return ret;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
 }
 #endif

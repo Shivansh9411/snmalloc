@@ -1,3 +1,5 @@
+#include <stdexcept>
+#include <cstdlib>
 #pragma once
 
 #include "../aal/aal.h"
@@ -148,24 +150,15 @@ namespace snmalloc
     // This method is used in Verona
     void init(T* x)
     {
-      ptr.store(x, stl::memory_order_relaxed);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     struct Cmp;
 
     Cmp read()
     {
-      while (lock.exchange(true, stl::memory_order_acquire))
-        Aal::pause();
-
-#  if !defined(NDEBUG) && !defined(SNMALLOC_DISABLE_ABA_VERIFY)
-      if (operation_in_flight)
-        error("Only one inflight ABA operation at a time is allowed.");
-      operation_in_flight = true;
-#  endif
-
-      return Cmp{this};
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
     struct Cmp
     {
@@ -174,14 +167,13 @@ namespace snmalloc
     public:
       T* ptr()
       {
-        return parent->ptr;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       bool store_conditional(T* t)
       {
-        parent->ptr = t;
-        return true;
-      }
+    __builtin_trap() /* STUB: not implemented */;
+}
 
       ~Cmp()
       {
@@ -195,8 +187,8 @@ namespace snmalloc
     // This method is used in Verona
     T* peek()
     {
-      return ptr.load(stl::memory_order_relaxed);
-    }
+    __builtin_trap() /* STUB: not implemented */;
+}
   };
 #endif
 } // namespace snmalloc
